@@ -7,13 +7,12 @@ author: "Damla Çay and Dario Rodighiero and Weidi Zhang and Martina R. Fröschl
 doi: "https://visap.net/2025/downloads/visap-2025-booklet.pdf"
 thumb: collective-care-visap-25-catalog/cover.webp
 fulltext: false
-img_border: true
 redirect_from:
   - /VISAP-2025-Catalog
   - /catalog-visap-2025
   - /visap-2025-catalog
 ---
-{% include figure-single.html class="bordered" src="/images/collective-care-visap-25-catalog/cover.webp" alt="A two-page spread from the VISAP ’25 “Collective Care” catalog, presenting two exhibited artworks with their captions" %}
+{% include figure-single.html class="bordered" src="/images/collective-care-visap-25-catalog/cover.webp" alt="Cover of the VISAP ’25 “Collective Care” catalog: the title over a lilac pattern of interlocking white and mint-green curves" %}
 
 Care is easy to recognize on a personal level, especially when it appears in the small, attentive gestures woven into daily life. We see it when someone nurses a sick friend, tends a garden, or stitches a quilt by hand. Each act is marked by presence, patience, and a quiet commitment expressed through attention. It takes form through deliberate actions that often go unnoticed yet carry enduring meaning. But what does care look like when it scales up across complex systems where the risks are greater, the people more dispersed, and the consequences harder to trace?
 
@@ -54,5 +53,7 @@ Peter Mindek, Nanographics GmbH
 
 **Design Chair**\
 Beatrice Gobbo, Politecnico di Milano
+
+{% include figure-single.html class="wide bordered" src="/images/collective-care-visap-25-catalog/fig_001.webp" alt="A two-page spread from the VISAP ’25 “Collective Care” catalog, presenting two exhibited artworks with their captions" %}
 
 [^1]: This is an extended edition of a text that appeared in *Nightingale* in June 2025: Çay, Damla, Dario Rodighiero, and Weidi Zhang. 2025. “Visualizing as a Form of Collective Care.” *Nightingale*, June. <https://nightingaledvs.com/visualizing-as-a-form-of-collective-care/>.
