@@ -89,6 +89,26 @@ const LAYOUT_ATTEMPTS = 12;
 // radius (NODE_RADIUS + NODE_SPACING) — this is the marker-overlap floor, not
 // the spacing that shapes the cloud.
 const MIN_NODE_GAP = 2 * NODE_RADIUS + 4;
+// Gap between islands. Two nodes of *different* components keep at least this far
+// apart while the simulation runs, so a cluster reads as its own island rather than
+// one knot in an even field; nodes of the same component only answer to collide and
+// link, so a cluster's own shape is untouched. Applied when either node belongs to a
+// component of two or more: lone nodes may still drift close to one another. Before
+// it, the nearest pair across components sat ~43px apart against a ~40px median edge,
+// so islands were one edge-length from each other and ran together.
+const COMPONENT_GAP = 90;
+const COMPONENT_GAP_STRENGTH = 0.3;   // share of the shortfall applied per tick
+// Then, once the cloud is fitted, whole islands are slid apart as rigid pieces until
+// the closest dots of two groups are COMPONENT_SPREAD apart, or the stage runs out of
+// room. A deliberate, cartographic step rather than part of the measurement: a
+// rigid move keeps every edge length and every shape the similarity produced, and
+// only redistributes the empty space between islands, which carries no meaning.
+// The smaller of two groups moves more, so the large clusters hold their place.
+const COMPONENT_SPREAD = 80;
+const COMPONENT_SPREAD_PASSES = 300;
+// Two lone dots only need to stay clear of each other's click targets (the page's hit
+// circle is r = 12): without this floor, a spread could push one onto another.
+const SINGLE_SPREAD = 32;
 const CHARGE_STRENGTH = -280;
 const STRONG_SIM = 0.65;
 // Mutual k-nearest-neighbor: an English node pair is linked only when each
@@ -343,6 +363,77 @@ function main(input) {
     };
   }
 
+  // Keeps islands apart (see COMPONENT_GAP): both nodes of a too-close pair from
+  // different components give way equally.
+  const compSize = new Array(c).fill(0);
+  comp.forEach(function (cc) { compSize[cc]++; });
+  function makeComponentGapForce(nodes) {
+    return function forceComponentGap(alpha) {
+      const k = COMPONENT_GAP_STRENGTH * alpha;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          if (comp[i] === comp[j]) continue;
+          if (compSize[comp[i]] < 2 && compSize[comp[j]] < 2) continue;
+          const p = nodes[i], q = nodes[j];
+          const dx = q.x - p.x, dy = q.y - p.y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d >= COMPONENT_GAP || d < 1e-6) continue;
+          const f = (COMPONENT_GAP - d) / d * k * 0.5;
+          p.vx -= dx * f; p.vy -= dy * f;
+          q.vx += dx * f; q.vy += dy * f;
+        }
+      }
+    };
+  }
+
+  // Rigid spreading of whole components (see COMPONENT_SPREAD), on the fitted canvas.
+  function spreadComponents(nodes) {
+    const members = Array.from({ length: c }, function () { return []; });
+    nodes.forEach(function (n) { members[comp[n.i]].push(n); });
+    for (let pass = 0; pass < COMPONENT_SPREAD_PASSES; pass++) {
+      // The closest pair of dots between every two components that matter.
+      const closest = new Map();
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const ci = comp[i], cj = comp[j];
+          if (ci === cj) continue;
+          const dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          const key = ci < cj ? ci + ':' + cj : cj + ':' + ci;
+          const cur = closest.get(key);
+          if (!cur || d < cur.d) closest.set(key, { d: d, a: ci, b: cj, dx: dx, dy: dy });
+        }
+      }
+      const shift = Array.from({ length: c }, function () { return [0, 0]; });
+      let moved = 0;
+      closest.forEach(function (p) {
+        const target = compSize[p.a] < 2 && compSize[p.b] < 2 ? SINGLE_SPREAD : COMPONENT_SPREAD;
+        if (p.d >= target) return;
+        if (p.d < 1e-6) { p.dx = 1; p.dy = 0; p.d = 1; }   // coincident: split along x
+        const push = (target - p.d) * 0.25 / p.d;
+        const wa = compSize[p.b] / (compSize[p.a] + compSize[p.b]);
+        const wb = 1 - wa;
+        shift[p.a][0] -= p.dx * push * wa; shift[p.a][1] -= p.dy * push * wa;
+        shift[p.b][0] += p.dx * push * wb; shift[p.b][1] += p.dy * push * wb;
+        moved++;
+      });
+      if (!moved) break;
+      members.forEach(function (ms, k) {
+        if (!ms.length) return;
+        let sx = shift[k][0], sy = shift[k][1];
+        // Keep the whole piece inside the margin box: clamp the shift, not the dots.
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        ms.forEach(function (n) {
+          x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x);
+          y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y);
+        });
+        sx = Math.max(FIT_MARGIN - x0, Math.min(CANVAS_W - FIT_MARGIN - x1, sx));
+        sy = Math.max(FIT_MARGIN - y0, Math.min(CANVAS_H - FIT_MARGIN - y1, sy));
+        ms.forEach(function (n) { n.x += sx; n.y += sy; });
+      });
+    }
+  }
+
   // ── Edge crossings ──
   // Two edges sharing an endpoint meet at a node and are not counted; any other
   // pair that intersects is a crossing. Orientation tests only — the crossing
@@ -400,6 +491,7 @@ function main(input) {
       .force('y', d3.forceY(function (d) { return targets[d.i].y; }).strength(GRAVITY))
       .force('collide', d3.forceCollide().radius(NODE_RADIUS + NODE_SPACING))
       .force('edgeClear', makeEdgeClearForce(nodes))
+      .force('componentGap', makeComponentGapForce(nodes))
       .stop();
     for (let i = 0; i < LAYOUT_TICKS; i++) simulation.tick();
 
@@ -420,6 +512,7 @@ function main(input) {
     const tx = (CANVAS_W - spanX * fit) / 2 - minX * fit;
     const ty = (CANVAS_H - spanY * fit) / 2 - minY * fit;
     nodes.forEach(function (n) { n.x = n.x * fit + tx; n.y = n.y * fit + ty; });
+    spreadComponents(nodes);
 
     // ── Node–edge clearance, guaranteed ──
     // The force above shapes the arrangement around the clearance while the

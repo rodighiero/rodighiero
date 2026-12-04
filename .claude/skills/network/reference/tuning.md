@@ -16,6 +16,8 @@ Python) because the layout is what consumes it.
 | `NODE_RADIUS` | 3 | marker radius, fixed px in the live view |
 | `NODE_SPACING` | 10 | collide radius — marker/click separation, not label legibility. Must stay **below** the link rest lengths and **above** half the page's hit circle: at 18 it was the binding constraint and the whole cloud jammed into a hexagonal crystal (see the note below) |
 | `MIN_NODE_GAP` | `2·R + 4` | node–node overlap relaxed to this in the deterministic pass |
+| `COMPONENT_GAP` / `COMPONENT_GAP_STRENGTH` | 90 / 0.3 | minimum distance between nodes of *different* components (when either is in a component of 2+), as a force during the simulation, so clusters read as separate islands; a cluster's internal shape answers only to link and collide. Added 2026-12-04: the closest pair across groups went from ~43px to ~60px against a ~33px median edge (tried 60, 72 and 80 the same day, settled on 90; each step shrinks the clusters a little, since the cloud is fitted to a fixed stage). **110 is past the ceiling**: every edge came out 30–36px, so edge length stopped showing similarity — the same failure as the crystal below |
+| `COMPONENT_SPREAD` / `SINGLE_SPREAD` / `COMPONENT_SPREAD_PASSES` | 80 / 32 / 300 | a cartographic step after the fit: whole components are slid apart as **rigid** pieces until the closest dots of two groups are `COMPONENT_SPREAD` apart (two lone dots only `SINGLE_SPREAD`), or the margin box runs out of room; the smaller group moves more. A rigid move keeps every edge length and shape, so unlike raising `COMPONENT_GAP` it spaces the islands without flattening similarity. Added 2026-12-04 at his request ("we do not have to be entirely epistemic here"): groups went from ~63px to ~78px apart. Chosen over 22 bakes across gap/spread settings; 90/80 was the best mix of separation, edge-length spread and name fit |
 | `EDGE_CLEARANCE` | `R + 6` | a marker may not come this close to an edge it does not end |
 | `EDGE_CLEAR_STRENGTH` | 0.4 | share of the shortfall applied per tick, as a force |
 | `EDGE_CLEAR_PASSES` | 60 | cap on the deterministic sweeps that finish the job |
@@ -87,7 +89,7 @@ list markers. **Figure captions are deliberately kept** — they carry real cont
 
 | Constant | Default | Notes |
 |---|---|---|
-| `MIN_CLUSTER_SIZE` | 3 | counted in **original** works on the mutual backbone; translations never count |
+| `MIN_CLUSTER_SIZE` | 3 | counted in **original** works on the mutual backbone, or on the full graph for a component with no mutual cluster; translations never count |
 | `CLUSTER_TERMS` | 3 | keywords kept per cluster; `label` is `terms[0]` |
 | `_CLUSTER_STOP` | — | English/French/Italian stopwords for the TF-IDF labelling |
 

@@ -86,6 +86,9 @@ The haystack is each card's `data-search` attribute, built in the Liquid loop; t
 content filters (`?q=`, `?type=`, `?cluster=`) are mutually exclusive and all run through
 one `applySearch`. Adding a field means adding it to `data-search` and, if it should be
 filterable on its own, giving the card a `data-*` attribute the way `data-type` works.
+One query word is reserved: `cluster` or `clusters` alone (`CLUSTER_WORDS` in
+`scripts-gallery.js`) shows only the research-cluster tiles and no publication, so
+`?q=cluster` lists every cluster; the network view stays whole under it.
 
 ### Retune the motion
 `node scripts/spring-easing.js` prints the CSS `linear()` curves to paste into the `--spring-*` tokens at the top of

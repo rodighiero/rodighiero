@@ -467,6 +467,7 @@ function updateCount(visible) {
     : 'Showing ' + visible + ' of ' + total;
 }
 
+var CLUSTER_WORDS = ['cluster', 'clusters'];
 var activeFilterLabel = null; // the box's text while a type/cluster filter is on
 
 function structuredFilterActive() {
@@ -479,6 +480,23 @@ function applySearch() {
   var structured = structuredFilterActive(); // then the box holds a label, not a query
   var query = structured ? '' : searchInput.value;
   var tokens = query ? normalize(query).split(/\s+/).filter(Boolean) : [];
+  // The word "cluster(s)" alone is a filter of its own: the research-cluster tiles,
+  // and no publication. The graph has no tiles, so it stays whole.
+  if (tokens.length === 1 && CLUSTER_WORDS.indexOf(tokens[0]) !== -1) {
+    var shown = 0;
+    publications.forEach(function(p) { p.style.display = 'none'; });
+    specialCards.forEach(function(c) {
+      var isCluster = c.classList.contains('filter');
+      c.style.display = isCluster ? '' : 'none';
+      if (isCluster) shown++;
+    });
+    matchedSlugs = null;
+    if (networkApi && document.body.dataset.view === 'network') networkApi.filter(null);
+    noResults.hidden = true;
+    filterCount.textContent = 'Showing ' + shown + ' research clusters';
+    updateViewButtonLabels();
+    return;
+  }
   var filterActive = tokens.length > 0 || structured;
   var matched = new Set();
   publications.forEach(function(p) {

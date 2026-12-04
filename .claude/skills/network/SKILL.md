@@ -84,7 +84,7 @@ Add the `lang` code → opus-mt model to `OPUS_MODELS` in `build-network.py`, th
 
 - A **translation** is never embedded or ranked; it is attached to its original by a forced edge only.
 - `related` picks the representative work **before** ranking, never deduplicates after — two vectors that are the same point cannot be ordered, and a translation displaced its own original when the order was reversed.
-- Cluster **qualification** runs on the mutual backbone alone (fallback `fb` edges dropped, translations not counted toward `MIN_CLUSTER_SIZE`); **membership** is only then broadened along fallback edges and translations.
+- Cluster **qualification** runs on the mutual backbone first (fallback `fb` edges dropped, translations not counted toward `MIN_CLUSTER_SIZE`); **membership** is only then broadened along fallback edges and translations. A full component (fallback edges included) holding *no* mutual cluster then qualifies on the same count of originals, which is how Network Literacy, VISAP Catalogs and Conversations exist (decided 2026-12-04). A component that already has a mutual cluster never grows a second one from its fallback edges.
 - The similarity matrix stays build-time. Don't write it to `network.json`.
 - Miniatures are a true reduction of the live view: the `PREVIEW_*` constants mirror the live values, and the frame is computed over **all** nodes so the tiles stay registered with each other.
 
@@ -93,7 +93,7 @@ Add the `lang` code → opus-mt model to `OPUS_MODELS` in `build-network.py`, th
 | Symptom | Cause |
 |---|---|
 | A cluster card shows auto text | its `label` shifted; rekey the `CLUSTER_CARDS` entry |
-| A cluster vanished | membership fell below `MIN_CLUSTER_SIZE` originals on the mutual backbone |
+| A cluster vanished | its component fell below `MIN_CLUSTER_SIZE` originals (mutual backbone, or the full graph when no mutual cluster is in it) |
 | Orphan `network-cluster-N.svg` | shouldn't happen (stale files are deleted); if it does, check `PREVIEW_CLUSTER_GLOB` |
 | A node sits on a stranger's edge | `EDGE_CLEARANCE` pass failed — the build prints the residual count |
 | Two edges cross | every one of the `LAYOUT_ATTEMPTS` bakes had at least one — rerun to reroll, or raise the constant |

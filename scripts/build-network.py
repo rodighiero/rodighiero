@@ -333,12 +333,14 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
     then the homepage's card order (see the sort at the end).
     Deterministic: components and text are seed-independent.
 
-    Two tiers of edge decide clusters. A cluster only **qualifies** on the
+    Two tiers of edge decide clusters. A cluster first **qualifies** on the
     **mutual** backbone — the reciprocal mutual-kNN edges plus the forced
     translation edges: a component needs >= MIN_CLUSTER_SIZE **original** works
-    (translations never count toward the size) joined by those strong edges alone to
-    become a cluster (the weak one-directional fallback links `fb` would otherwise
-    glue isolated nodes on and inflate grab-bag components).
+    (translations never count toward the size) joined by those strong edges alone.
+    A full component (fallback edges included) that holds no such mutual cluster
+    then qualifies on the same count of originals — so three works held together by
+    one fallback link are named too — while a component that already has a mutual
+    cluster never grows a second one from its fallback edges.
     Once a cluster qualifies, its **membership** is broadened along the fallback
     edges — pulling in nodes that reach the cluster only through a rescue link — so
     the filter card also covers them. A fallback edge is followed only when it does
@@ -410,6 +412,13 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
     seeds_per_full: dict[int, list[int]] = {}
     for r in seed_roots:
         seeds_per_full.setdefault(froot[r], []).append(r)
+    # Second tier: a full component holding no mutual seed still qualifies on its own
+    # original works, counted along fallback edges too. It is a single seed in its
+    # component by construction, so it takes the whole component as members.
+    for fr, m in full_members.items():
+        if fr not in seeds_per_full and n_works(m) >= MIN_CLUSTER_SIZE:
+            seed_roots.append(fr)
+            seeds_per_full[fr] = [fr]
 
     clusters = []
     for r in seed_roots:

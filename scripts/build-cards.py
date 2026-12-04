@@ -40,27 +40,43 @@ CLUSTER_CARDS = {
     },
     "Affinity": {
         "title": "Mapping Affinities",
-        "description": "Visualizing the quiet ties that draw researchers toward one another. A way of seeing what holds a community together.",
+        "description": "Visualizing the quiet ties that draw researchers in an institution toward one another. A way of seeing, at a glance, what holds a scientific community together.",
+    },
+    "Arnold Arboretum": {
+        "title": "Weather Map",
+        "description": "Mapping places through the people who know them, from an arboretum’s living trees to an Arctic town’s newspaper archive. Local knowledge enters the map.",
+    },
+    "Reti": {
+        "title": "Network Literacy",
+        "description": "Teaching designers and urban planners to read, draw, and question network diagrams. Knowing how a network is made is the first step to trusting what it shows.",
+    },
+    "Collective Care": {
+        "title": "IEEE VIS Arts Program",
+        "description": "Curating the catalogs of VISAP, where visualization meets art as a critical and poetic practice. Each edition asks what data can care for and what it can amplify.",
+    },
+    "Données": {
+        "title": "Scholarly Interviews",
+        "description": "Conversations on drawing data, from the ancient art of memory to a residency in Paris and a school in Groningen. The practice, explained in the first person.",
     },
     "Covid": {
         "title": "Covid-19 Cartography",
-        "description": "Collecting and giving form to the work of the scientists who tracked the pandemic. A global crisis becomes something we can look at.",
+        "description": "Collecting the visualizations of the pandemic and giving form to the work of the scientists who tracked it. A global crisis becomes something we can look at.",
     },
     "Peirce Manuscripts": {
         "title": "Peirce Manuscripts",
-        "description": "Digitizing and interpreting thousands of hand-drawn diagrams with vision-language models. Machines learn to read what only scholars once could.",
+        "description": "Reading thousands of Charles S. Peirce’s hand-drawn diagrams with vision-language models. Machines learn to read what, until now, only scholars could.",
     },
     "Représentation": {
         "title": "Mapping Science",
-        "description": "Turning conferences into networks of authors linked by a shared vocabulary. A field takes shape before your eyes.",
+        "description": "Turning conferences and library loans into networks of people and books linked by a shared vocabulary. A field of research takes shape before your eyes.",
     },
     "Surprise Machines": {
         "title": "Curatorial Agents",
-        "description": "Handing algorithms a share of curatorial agency over the Harvard Art Museums’ 230,000 objects. What a collection shows, and who decides.",
+        "description": "Handing algorithms a share of curatorial agency over the 230,000 objects of the Harvard Art Museums. What a collection shows, and who gets to decide.",
     },
     "Thesaurus": {
         "title": "Controlled Vocabularies",
-        "description": "Thesauri for organizing scientific and library collections, from a European Commission retrieval system to the semantic web. The groundwork before visualization.",
+        "description": "Thesauri for organizing scientific and library collections, from a European Commission retrieval system to SKOS. The groundwork that visualization builds on.",
     },
 }
 

@@ -107,7 +107,9 @@ body[data-view="network"] #network-view {
     font-family: var(--font);
     font-size: var(--text-xxs);
     text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
+    /* Wider than --tracking-caps: tracked caps are painted glyph by glyph, so each
+       glyph's 2.5px halo reaches the next one unless the gap clears it. */
+    letter-spacing: 0.25em;
     fill: var(--muted);
     pointer-events: none;
     text-anchor: middle;
