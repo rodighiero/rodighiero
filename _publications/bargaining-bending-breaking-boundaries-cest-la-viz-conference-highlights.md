@@ -6,7 +6,7 @@ type: "magazine"
 author: "Imaji Kasih Ayunda Rizal and Dario Rodighiero"
 publisher: "Data Visualization Society"
 doi: "https://nightingaledvs.com/cest-la-viz-2024/"
-thumb: "bargaining-bending-breaking-boundaries-cest-la-viz-conference-highlights/cover.webp"
+thumb: "bargaining-bending-breaking-boundaries-cest-la-viz-conference-highlights/fig_002.webp"
 ---
 {% include figure-single.html src="/images/bargaining-bending-breaking-boundaries-cest-la-viz-conference-highlights/cover.webp" alt="The CEST-LA-VIZ audience seated in tiered rows of an auditorium, laughing and talking during a session" %}
 
