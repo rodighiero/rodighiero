@@ -9,8 +9,10 @@
 <head>
   {%- comment -%} The abstract is the lead before <!--more--> (or the whole body), split
   before strip_html removes the marker. JSON-LD takes it whole; the meta description takes
-  it cut to a sentence or word by `snippet` (publication_decoder.rb). {%- endcomment -%}
-  {% assign _abstract = page.content | split: '<!--more-->' | first | strip_html | decode_numeric_entities | normalize_whitespace | strip %}
+  it cut to a sentence or word by `snippet` (publication_decoder.rb). `decode_entities`
+  makes it plain text: strip_html leaves kramdown's `&amp;` behind, which jsonify would
+  ship literally into JSON-LD. {%- endcomment -%}
+  {% assign _abstract = page.content | split: '<!--more-->' | first | strip_html | decode_entities | normalize_whitespace | strip %}
   {% assign _excerpt = page.description | default: _abstract | strip_html | normalize_whitespace | snippet %}
   {% assign _excerpt_attr = _excerpt | escape_once %}
   <meta charset="utf-8">

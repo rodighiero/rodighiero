@@ -1,5 +1,5 @@
-# | decode_numeric_entities — read by publication.html (the excerpt and the abstract)
-# and figure-image.html (plain alt text).
+# | decode_entities — read by publication.html (the abstract, and the excerpt cut from it).
+# | decode_numeric_entities — read by figure-image.html (plain alt text).
 # | snippet — read by publication.html (the excerpt).
 # | doi_id — read by publication.html (citation_doi, the DOI button) and publication-cite.html.
 # | page_range — read by publication.html (citation_firstpage / citation_lastpage).
@@ -36,11 +36,20 @@
 # page_range splits `pages` into [first, last] for Scholar, which reads both as
 # literal numbers: a Chicago-condensed "301–9" gives ["301", "309"], the missing
 # leading digits borrowed from the first page. A single page gives [first].
+require 'cgi'
+
 module Jekyll
   module DecoderFilter
     def title_with_edition(title, edition)
       edition = edition.to_s.strip
       edition.empty? ? title : "#{title} (#{edition})"
+    end
+
+    # The abstract's decoder: every entity strip_html leaves behind, named ones
+    # included, so the abstract is plain text. JSON-LD needs that (jsonify would
+    # otherwise ship a literal "&amp;MOVE"); the meta tags then re-escape it once.
+    def decode_entities(input)
+      CGI.unescapeHTML(input.to_s)
     end
 
     def decode_numeric_entities(input)
