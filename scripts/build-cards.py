@@ -58,6 +58,10 @@ CLUSTER_CARDS = {
         "title": "Scholarly Interviews",
         "description": "Conversations on drawing data, from the ancient art of memory to a residency in Paris and a school in Groningen. The practice, explained in the first person.",
     },
+    "Conference": {
+        "title": "Conference Reviews",
+        "description": "Data Science and Society students in Utrecht, reporting on three editions of the Graphic Hunters conference for Nightingale. A classroom learns the field by writing about it.",
+    },
     "Covid": {
         "title": "Covid-19 Cartography",
         "description": "Collecting the visualizations of the pandemic and giving form to the work of the scientists who tracked it. A global crisis becomes something we can look at.",
