@@ -60,7 +60,7 @@ CLUSTER_CARDS = {
     },
     "Conference": {
         "title": "Conference Reviews",
-        "description": "Data Science and Society students in Utrecht, reporting on three editions of the Graphic Hunters conference for Nightingale. A classroom learns the field by writing about it.",
+        "description": "Groningen students of Data Science and Society reporting for Nightingale on three editions of the Graphic Hunters conference in Utrecht. A classroom learns the field by writing about it.",
     },
     "Covid": {
         "title": "Covid-19 Cartography",
