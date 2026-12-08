@@ -11,7 +11,7 @@ a broken build**. A red `links.yml` run is normal and expected; it is not a depl
 
 ## The crawl — `.github/workflows/links.yml`
 
-A monthly **lychee** crawl of the built `_site/` (the 1st, 09:00 UTC), plus `workflow_dispatch`
+A monthly **lychee** crawl of the built `_site/` (the first Monday of the month, 09:00 UTC; the cron fires every Monday and a `gate` job skips all but days 1–7), plus `workflow_dispatch`
 for a run on demand.
 
 It accepts `200,202,206,302,403,429,999` — **a bare 403 or 429 is a bot wall, not rot** — and
