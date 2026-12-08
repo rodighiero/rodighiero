@@ -1,5 +1,6 @@
 ---
 title: "Network Literacy: How to Understand, Design, and Read Visual Relational Models"
+description: "Network literacy, the skill of reading and designing network diagrams: a history from Euler to computational maps, with Surprise Machines as a case."
 year: 2025
 venue: "Progetto Grafico"
 type: "journal"

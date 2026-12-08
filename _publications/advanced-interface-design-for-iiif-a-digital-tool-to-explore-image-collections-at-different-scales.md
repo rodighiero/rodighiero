@@ -1,5 +1,6 @@
 ---
 title: "Advanced Interface Design for IIIF: A Digital Tool to Explore Image Collections at Different Scales"
+description: "A IIIF interface for close and distant reading of image collections at micro, meso, and macro scales, built on scholarly annotation."
 year: 2023
 venue: "Umanistica Digitale"
 type: "journal"

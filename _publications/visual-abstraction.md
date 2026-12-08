@@ -1,6 +1,6 @@
 ---
 title: "Visual Abstraction"
-description: "How visual abstraction makes complex ideas understandable, from ARPANET diagrams and Facebook friendship maps to the visualization of academic communities."
+description: "Visual abstraction and network diagrams: how ARPANET maps, Facebook friendship maps, and academic visualizations make complex systems readable."
 year: 2026
 venue: "Imagining the Internet(s): A Collaborative Glossary"
 type: "chapter"
