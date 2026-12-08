@@ -1,6 +1,6 @@
 ---
 name: links
-description: Link rot — the weekly lychee crawl, reading its report, and repairing a dead reference with a Wayback fallback. Use when the links.yml workflow goes red, when asked to check the site's external links, when a cited URL no longer resolves, or when deciding whether a 403/429 is real rot or a bot wall.
+description: Link rot — the monthly lychee crawl, reading its report, and repairing a dead reference with a Wayback fallback. Use when the links.yml workflow goes red, when asked to check the site's external links, when a cited URL no longer resolves, or when deciding whether a 403/429 is real rot or a bot wall.
 ---
 
 # Link rot
@@ -11,7 +11,7 @@ a broken build**. A red `links.yml` run is normal and expected; it is not a depl
 
 ## The crawl — `.github/workflows/links.yml`
 
-A weekly **lychee** crawl of the built `_site/` (Monday 09:00 UTC), plus `workflow_dispatch`
+A monthly **lychee** crawl of the built `_site/` (the 1st, 09:00 UTC), plus `workflow_dispatch`
 for a run on demand.
 
 It accepts `200,202,206,302,403,429,999` — **a bare 403 or 429 is a bot wall, not rot** — and
@@ -20,7 +20,7 @@ excluded because publisher landing pages behind a DOI answer inconsistently, so 
 DOI still reports as broken.
 
 Timeouts appear in the report but **do not fail the run** — from a GitHub runner some slow
-host times out almost every week. Only lychee's `Errors` count turns the run red.
+host times out on most runs. Only lychee's `Errors` count turns the run red.
 
 Adding a host to `--exclude` is the right move when it blocks crawlers *categorically*. It is
 the wrong move for a single URL that has genuinely died — that one gets an archive fallback.

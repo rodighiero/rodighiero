@@ -15,7 +15,7 @@ of them.
 | `layout` | `_layouts/home.html` and its `styles-`/`scripts-` gallery and network includes — the grid and its column arithmetic, the card system, search and filters, motion, the bio collapse |
 | `seo` | everything declared to machines — both `<head>`s, JSON-LD, hreflang, the Scholar/Dublin Core tags, Zotero, `sitemap.xml`, `robots.txt`, aliases, the 404 |
 | `plugins` | the fourteen Ruby files in `_plugins/` — what each produces and who reads it, the naming scheme, the build-order rules |
-| `links` | link rot — the weekly lychee crawl, its report, and the Wayback fallback for a dead reference |
+| `links` | link rot — the monthly lychee crawl, its report, and the Wayback fallback for a dead reference |
 
 ## Commands
 
@@ -86,4 +86,4 @@ The site has two layouts:
 
 **Continuous integration** is two GitHub Actions workflows in `.github/workflows/`:
 - `deploy.yml` — builds and publishes the site on every push (GitHub Actions deployment, not branch deployment, so the local `_plugins/` run at all). It checks out with `fetch-depth: 0` because `system_commit_date.rb` needs full history, and deletes the parked `/feed/posts.xml` that `jekyll-feed` always emits alongside the real `/feed.xml`
-- `links.yml` — a weekly **lychee** crawl of the built `_site/`, plus `workflow_dispatch`. A red result is normal maintenance rather than a broken build. Reading its report, and repairing a dead reference with a Wayback capture appended beside the original URL rather than replacing it: the **`links`** skill
+- `links.yml` — a monthly **lychee** crawl of the built `_site/`, plus `workflow_dispatch`. A red result is normal maintenance rather than a broken build. Reading its report, and repairing a dead reference with a Wayback capture appended beside the original URL rather than replacing it: the **`links`** skill
