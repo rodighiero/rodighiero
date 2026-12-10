@@ -186,7 +186,12 @@
   {% include credit-full.html item=page %}
   {%- comment -%} External repository PDFs stay visible links: Scholar only accepts
   citation_pdf_url for a PDF hosted in the abstract page's own subdirectory. {%- endcomment -%}
-  <div class="doi" lang="en"><button class="cite-btn pill-btn" type="button">Cite</button><button class="print-btn pill-btn" type="button">Print</button>{% if page.doi %}<a class="pill-btn" href="{{ page.doi | escape }}">{{ _doi | default: 'URL' }}</a>{% endif %}{% if page.pdf_url %}<a class="pill-btn" href="{{ page.pdf_url | escape }}">PDF</a>{% endif %}</div>
+  {%- comment -%} Each pill is a GoatCounter event named <action>/<slug>, so the dashboard's
+  path filter can show one action across the corpus ("cite/") or every action on one
+  publication (the slug). Titles are explicit: count.js would otherwise fall back to the
+  button's innerHTML. The external links still count, since count.js sends by sendBeacon. {%- endcomment -%}
+  {%- capture _gc %} data-goatcounter-title="{{ _display_title_attr }}" data-goatcounter-click="{% endcapture -%}
+  <div class="doi" lang="en"><button class="cite-btn pill-btn" type="button"{{ _gc }}cite/{{ page.slug }}">Cite</button><button class="print-btn pill-btn" type="button"{{ _gc }}print/{{ page.slug }}">Print</button>{% if page.doi %}<a class="pill-btn" href="{{ page.doi | escape }}"{{ _gc }}doi/{{ page.slug }}">{{ _doi | default: 'URL' }}</a>{% endif %}{% if page.pdf_url %}<a class="pill-btn" href="{{ page.pdf_url | escape }}"{{ _gc }}pdf/{{ page.slug }}">PDF</a>{% endif %}</div>
   </div>
   {% include publication-cite.html item=page %}
   <div class="content">
