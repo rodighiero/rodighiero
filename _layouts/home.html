@@ -254,8 +254,13 @@ width that still shows 3 columns. {%- endcomment -%}
       {%- assign _cluster = _clusters[_cluster_n] -%}
       {%- assign _cluster_n = _cluster_n | plus: 1 -%}
       {%- capture _cluster_media %}network-cluster-{{ _cluster.id }}.svg{% endcapture -%}
-      {%- capture _cluster_venue %}Research cluster {{ _cluster_n }}{% endcapture %}
-      {% include card-action.html eyebrow="Filter" venue=_cluster_venue label=_cluster.title sublabel=_cluster.description action=_cluster.action slugs=_cluster.slugs year=_cluster.span filterlabel=_cluster.filter_label media=_cluster_media gcclick=_cluster.title %}
+      {%- capture _cluster_venue %}Research cluster {{ _cluster_n }}{% endcapture -%}
+      {%- comment -%} GoatCounter keeps the first title it saw for a path, and clicks before
+        6bfed8c sent the card's SVG as the title under the bare cluster name. So the path is a
+        fresh "cluster-<title>" slug, keyed on the title rather than cluster:N (indices shift on
+        rebuild), and the title is the cluster's name. {%- endcomment -%}
+      {%- capture _cluster_gc %}cluster-{{ _cluster.title | slugify }}{% endcapture %}
+      {% include card-action.html eyebrow="Filter" venue=_cluster_venue label=_cluster.title sublabel=_cluster.description action=_cluster.action slugs=_cluster.slugs year=_cluster.span filterlabel=_cluster.filter_label media=_cluster_media gcclick=_cluster_gc gctitle=_cluster.title %}
       {%- endif -%}
       {%- assign _lang = publication.lang -%}
       {%- assign _display_title = publication.title | title_with_edition: publication.edition -%}
