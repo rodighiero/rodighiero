@@ -9,6 +9,7 @@ volume: "55"
 issue: "3"
 pages: "297–303"
 doi: "https://doi.org/10.1162/leon_a_02203"
+pdf_url: "https://research.rug.nl/files/223890975/A_Visual_Translation_of_the_Pandemic.pdf"
 issn: "0024-094X"
 thumb: "a-visual-translation-of-the-pandemic/fig_002.webp"
 redirect_from:
