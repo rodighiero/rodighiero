@@ -1,5 +1,5 @@
 ---
-title: "Living Library of Trees: Mapping Knowledge Ecology in Arnold Arboretum"
+title: "The Living Library of Trees: Mapping Knowledge Ecology in the Arnold Arboretum"
 description: "A century of curatorial data from Harvard’s Arnold Arboretum, visualized with AI and geospatial mapping to trace the biographies of plants and people."
 year: 2025
 venue: "IEEE VIS Arts Program (VISAP)"
