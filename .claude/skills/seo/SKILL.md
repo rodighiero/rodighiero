@@ -41,14 +41,14 @@ usually edit `_data/publication_types.yml` or a plugin, not the sixty-odd public
 | `schema` / `dc` / `citation_venue` / `container` per type | `_data/publication_types.yml` |
 | Which `lang` codes exist, and the `og:locale` each maps to | `_data/languages.yml` |
 | Person nodes, and Dario's ORCID `@id` | `_includes/jsonld-person.html`, `jsonld-people.html` |
-| URL discovery and consolidation | `sitemap.xml`, `robots.txt`, `_plugins/publication_redirect.rb` |
+| URL discovery and consolidation | `sitemap.xml`, `robots.txt`, `llms.txt`, `_plugins/publication_redirect.rb` |
 | Which images a publication declares | `_plugins/publication_figures.rb` |
 | `lastmod` / `dateModified` / `article:modified_time` | `_plugins/system_commit_date.rb` |
 | RSS ordering | `_plugins/publication_order.rb` (consumer is jekyll-feed) |
 | The missing-page case | `404.html` |
 
 Per-tag inventory: `reference/head.md`. The structured-data graphs: `reference/jsonld.md`.
-Sitemap, robots, aliases, feed and 404: `reference/discovery.md`.
+Sitemap, robots, llms.txt, aliases, feed and 404: `reference/discovery.md`.
 
 ## Operations
 

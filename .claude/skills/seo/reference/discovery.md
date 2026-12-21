@@ -63,6 +63,14 @@ The rendered file allows `/` for everyone and declares the sitemap URL, derived 
 `site.url` through Liquid front matter. Nothing is disallowed, and the `@cards/` note above
 is the reason to keep it that way.
 
+## `llms.txt`
+
+An index for AI assistants on the llmstxt.org convention, which no large crawler is known to
+rely on. Liquid over `ordered_publications`, with the bio from `README.md`. Each work gives
+its page, the URL to cite, and its Markdown source on `raw.githubusercontent.com`. The
+sources are deliberately not published on this domain, where they would be duplicate pages
+GitHub Pages cannot mark `noindex`. The raw links assume the repo stays public and on `main`.
+
 ## Verification
 
 Search-engine ownership is proven in the homepage's head. Bing's is a literal

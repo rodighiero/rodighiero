@@ -1,0 +1,27 @@
+---
+layout: null
+---
+{%- comment -%}
+  A plain-text index for AI assistants, on the llmstxt.org shape: a title, a summary, then
+  link lists. Each work gives its page (the URL to cite) and its Markdown source on GitHub,
+  so no second copy of the text is published on this domain. Everything here is derived: the
+  bio from README.md, the order and the entries from the collection.
+{%- endcomment -%}
+{%- assign _raw = 'https://raw.githubusercontent.com/rodighiero/rodighiero/main/' -%}
+{%- assign _root = '](' | append: site.url | append: '/' -%}
+{%- assign _bio = site.data.readme_content | replace: '](/', _root | split: '<!-- split -->' -%}
+# {{ site.title }}
+
+> Academic website of {{ site.title }}, with {{ site.publications.size }} publications in data visualization, digital humanities, and Science and Technology Studies.
+
+{% for _p in _bio %}{{ _p | strip }}
+
+{% endfor %}Each entry below links to its page, which is the URL to cite, and to its Markdown source, which holds the same text with the bibliographic data (authors, venue, DOI) at the top.
+
+## Publications
+
+{% for p in site.data.ordered_publications -%}
+{%- assign _desc = p.description | default: p.excerpt | strip_html | decode_entities | normalize_whitespace | snippet -%}
+{%- assign _type = site.data.publication_types[p.type].label -%}
+- [{{ p.title }}]({{ site.url }}{{ p.url }}) ([Markdown]({{ _raw }}{{ p.relative_path }})): {{ _type }}, {% if p.edition %}{{ p.edition }}, {% endif %}{{ p.venue }}, {{ p.year }}. {{ _desc }}
+{% endfor -%}
