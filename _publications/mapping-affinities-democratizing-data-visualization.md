@@ -6,7 +6,8 @@ venue: "Métis Presses"
 type: "book"
 author: "Dario Rodighiero"
 preface: "Jeffrey Schnapp"
-doi: "https://library.oapen.org/handle/20.500.12657/91793"
+doi: "https://doi.org/10.37866/0563-99-9"
+pdf_url: "https://library.oapen.org/handle/20.500.12657/91793"
 isbn: "9782940563999"
 thumb: mapping-affinities-democratizing-data-visualization/cover.webp
 redirect_from:

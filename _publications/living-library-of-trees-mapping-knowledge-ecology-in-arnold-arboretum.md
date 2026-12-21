@@ -5,7 +5,8 @@ year: 2025
 venue: "IEEE VIS Arts Program (VISAP)"
 type: "conference"
 author: "Johan Malmstedt and Giacomo Nanni and Dario Rodighiero"
-doi: "https://doi.org/10.48550/arXiv.2509.00114"
+doi: "https://doi.org/10.1109/VISAP.2025.00005"
+pdf_url: "https://arxiv.org/pdf/2509.00114"
 isbn: "9798331579975"
 thumb: "living-library-of-trees-mapping-knowledge-ecology-in-arnold-arboretum/fig_001.webp"
 redirect_from:
