@@ -1,5 +1,6 @@
 ---
 title: "Mapping Techniques for an Automated Library Classification: The Case Study of Library Loans at Bibliotheca Hertziana"
+description: "Mapping a research library by its loans: dimensionality reduction and language models reveal how the Bibliotheca Hertziana in Rome is really used."
 year: 2024
 venue: "Linking Theory and Practice of Digital Libraries"
 type: "conference"

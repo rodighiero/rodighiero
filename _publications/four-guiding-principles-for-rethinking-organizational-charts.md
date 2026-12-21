@@ -1,5 +1,6 @@
 ---
 title: "Four Guiding Principles for Rethinking Organizational Charts"
+description: "Four principles for redesigning organizational charts as networks: include every employee, support self-recognition, flatten hierarchy, design in the open."
 year: 2026
 venue: "Handbook of Digital and Computational Research Methods"
 type: "chapter"

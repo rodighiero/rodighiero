@@ -1,5 +1,6 @@
 ---
 title: "Experiments of Network Literacy for Urban Designers: Bridging Information Design and Spatial Morphology"
+description: "Street networks as visualizations: Actor–Network Theory meets Aldo Rossi’s locus to compare the archetypal, geometrical, and relational forms of cities."
 year: 2025
 venue: "Land"
 type: "journal"

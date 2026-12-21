@@ -1,5 +1,6 @@
 ---
 title: "La città analoga: the map / de kaart"
+description: "Second edition of the map of Aldo Rossi’s Analogous City (1976), with the collage’s references on a lettered grid. Open access, in English and Dutch."
 edition: "Second revised edition"
 year: 2026
 venue: "University of Groningen Press"

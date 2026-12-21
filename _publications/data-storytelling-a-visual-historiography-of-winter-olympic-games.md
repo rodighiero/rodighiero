@@ -1,5 +1,6 @@
 ---
 title: "Data Storytelling: A Visual Historiography of Winter Olympic Games"
+description: "Two interactive applications retell the history of the Winter Olympic Games through data, from institutional change to the trajectories of single athletes."
 year: Forthcoming
 venue: "Pictologic"
 type: "chapter"

@@ -1,5 +1,6 @@
 ---
 title: "Fragmentation des visages et datafication du monde : considérations issues d’une analyse qualitative–quantitative d’images d’intelligence artificielle"
+description: "Pourquoi les images de stock de l’IA montrent des visages réduits en pixels : une analyse quali-quantitative du catalogue Shutterstock et de son usage du bleu."
 year: 2023
 venue: "Sémiotique du visage futur"
 type: "chapter"

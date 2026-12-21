@@ -1,5 +1,6 @@
 ---
 title: "Archives, Museums, and Installations: Aldo Rossi’s Legacy in Digital Transition"
+description: "How archives, exhibitions, and digital installations keep reinterpreting Aldo Rossi’s Analogous City, read through Ricœur, Latour, and Eco."
 year: 2026
 venue: "Preservation, Digital Technology & Culture"
 type: "journal"

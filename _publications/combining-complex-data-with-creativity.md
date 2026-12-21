@@ -1,5 +1,6 @@
 ---
 title: "Combining Complex Data with Creativity: Interview JTS Scholar Dario Rodighiero"
+description: "Interview with Dario Rodighiero on his path from computer science to information design, and on making complex data accessible to a broader audience."
 year: 2026
 venue: "Jantina Tammes School of Digital Society, Technology and AI, University of Groningen"
 type: "interview"

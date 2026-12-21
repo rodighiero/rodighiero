@@ -1,5 +1,6 @@
 ---
 title: "Visualizing as a Form of Collective Care"
+description: "Data visualization as an act of care: what happens to attention, patience, and presence when care scales up across complex systems."
 year: 2025
 venue: "Nightingale"
 type: "magazine"

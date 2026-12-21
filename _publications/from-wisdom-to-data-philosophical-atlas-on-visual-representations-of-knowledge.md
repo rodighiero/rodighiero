@@ -1,5 +1,6 @@
 ---
 title: "From Wisdom to Data: Philosophical Atlas on Visual Representations of Knowledge"
+description: "A philosophical atlas that sets medieval diagrams and visual representations of knowledge in dialogue with contemporary data visualization."
 year: 2022
 venue: "University of Porto Press"
 type: "book"

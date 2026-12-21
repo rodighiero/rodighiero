@@ -1,5 +1,6 @@
 ---
 title: "Trajectoire d’une représentation cartographique en réseau"
+description: "Comment la carte des auteurs de la conférence Digital Humanities 2014, reproduite sur bâche, tapis et tasses, a circulé et donné forme à un collectif."
 year: 2015
 venue: "Cartes & Géomatique"
 type: "journal"

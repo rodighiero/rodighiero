@@ -1,5 +1,6 @@
 ---
 title: "Progettare senza mani: Ricostruire un’applicazione web con l’IA"
+description: "Un designer ricostruisce una visualizzazione di rete sferica in dialogo con un’IA. Il saggio sostiene che progettare senza mani affina l’autorialità."
 year: 2026
 venue: "Progetto Grafico"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "The Analogous City, the Map"
+description: "The map of Aldo Rossi’s Analogous City (1976): the collage decomposed into its original references, with an augmented reality application."
 year: 2015
 venue: "EPFL Archizoom"
 type: "map"

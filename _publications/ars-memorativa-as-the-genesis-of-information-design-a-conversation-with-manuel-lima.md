@@ -1,5 +1,6 @@
 ---
 title: "Ars Memorativa as the Genesis of Information Design: A Conversation with Manuel Lima"
+description: "Manuel Lima, author of Visual Complexity, traces the origins of data visualization to Ars Memorativa, the ancient art of organizing and recalling information."
 year: 2021
 venue: "Nightingale"
 type: "interview"

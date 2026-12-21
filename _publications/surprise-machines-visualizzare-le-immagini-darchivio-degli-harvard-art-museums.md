@@ -1,5 +1,6 @@
 ---
 title: "Surprise Machines: visualizzare le immagini d’archivio degli Harvard Art Museums"
+description: "Surprise Machines rende visibili con l’IA più di 200.000 oggetti degli Harvard Art Museums, da esplorare con i gesti del corpo."
 year: 2026
 venue: "Archivi dei disegni di architettura: Fruizioni contemporanee"
 type: "chapter"

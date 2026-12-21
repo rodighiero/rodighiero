@@ -1,5 +1,6 @@
 ---
 title: "Super-Vision: Tracing EPFL History through 8,000 Doctoral Theses"
+description: "Super-Vision maps 8,000 EPFL doctoral theses by language and time, an interactive work that reveals fifty years of academic advising."
 year: 2024
 venue: "Journal of Digital History"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "Mapping Affinities: Democratizing Data Visualization"
+description: "Mapping affinities: a data visualization method for reading complex organizations, such as universities, through the collaborations between people."
 year: 2021
 venue: "Métis Presses"
 type: "book"

@@ -1,5 +1,6 @@
 ---
 title: "Orchestrating Cultural Heritage: Exploring the Automated Analysis and Organization of Charles S. Peirce’s PAP Manuscript"
+description: "A method for the automated analysis and organization of Charles S. Peirce’s manuscripts, tested on the 115 pages of the manuscript known as PAP."
 year: 2023
 venue: "ACM Conference on Hypertext and Social Media"
 type: "conference"

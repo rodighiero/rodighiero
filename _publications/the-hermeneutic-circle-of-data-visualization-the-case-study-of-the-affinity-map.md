@@ -1,5 +1,6 @@
 ---
 title: "The Hermeneutic Circle of Data Visualization: The Case Study of the Affinity Map"
+description: "How people read themselves in the Affinity Map: a postphenomenological account of data visualization as an iterative and collective hermeneutic circle."
 year: 2020
 venue: "Techné"
 type: "journal"

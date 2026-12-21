@@ -1,5 +1,6 @@
 ---
 title: "Bargaining, Bending, Breaking Boundaries: CEST-LA-VIZ Conference Highlights"
+description: "Highlights from CEST-LA-VIZ, the data visualization conference organized by Graphic Hunters in Utrecht on November 15, 2024."
 year: 2024
 venue: "Nightingale"
 type: "magazine"

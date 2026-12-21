@@ -1,5 +1,6 @@
 ---
 title: "Reading Network Diagrams by Using Contour Lines and Word Clouds"
+description: "Removing links and adding contour lines and word clouds makes dense network diagrams easier to read, as shown by the Cartography of SPT2021."
 year: 2022
 venue: "Proceedings of Graphs and Networks in the Humanities"
 type: "conference"

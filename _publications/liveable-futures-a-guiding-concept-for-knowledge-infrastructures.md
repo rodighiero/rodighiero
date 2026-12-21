@@ -1,5 +1,6 @@
 ---
 title: "Liveable Futures: A Guiding Concept for Knowledge Infrastructures"
+description: "Why “livable futures” can guide knowledge infrastructures better than sustainability or the Anthropocene: a collectively written proposal."
 year: 2024
 venue: "EASST Review"
 type: "journal"

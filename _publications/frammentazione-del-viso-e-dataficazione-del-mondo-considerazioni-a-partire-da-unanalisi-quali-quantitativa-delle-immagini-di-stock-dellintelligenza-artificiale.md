@@ -1,5 +1,6 @@
 ---
 title: "Frammentazione del viso e dataficazione del mondo: considerazioni a partire da un’analisi quali-quantitativa delle immagini di stock dell’intelligenza artificiale"
+description: "Perché le immagini di stock dell’IA mostrano visi frammentati in pixel: un’analisi quali-quantitativa di circa 7.500 immagini di Shutterstock."
 year: 2022
 venue: "Sguardi connessi: Prospettive sull’immagine e il mondo digitale"
 type: "chapter"

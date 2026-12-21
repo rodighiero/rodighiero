@@ -1,5 +1,6 @@
 ---
 title: "Alfabetizzazione delle reti: Come comprendere, progettare e leggere modelli relazionali visivi"
+description: "Alfabetizzazione delle reti: come leggere e progettare diagrammi di rete, dal Settecento alle mappe computazionali, senza scambiarli per spazi oggettivi."
 year: 2025
 venue: "Progetto Grafico"
 type: "journal"

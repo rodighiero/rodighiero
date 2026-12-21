@@ -1,5 +1,6 @@
 ---
 title: "Exploring the Data Visualization Landscape: S-H-O-W 2023 Conference Highlights"
+description: "Highlights from S-H-O-W 2023, the two-day data visualization conference organized by Graphic Hunters in Utrecht on June 1 and 2, 2023."
 year: 2023
 venue: "Nightingale"
 type: "magazine"

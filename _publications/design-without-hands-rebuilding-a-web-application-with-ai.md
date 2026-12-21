@@ -1,5 +1,6 @@
 ---
 title: "Design Without Hands: Rebuilding a Web Application with AI"
+description: "A designer rebuilds a spherical network visualization in dialogue with an AI. The essay argues that design without hands sharpens authorship."
 year: 2026
 venue: "Progetto Grafico"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "Mapping Memory of an Arctic Community"
+description: "In Longyearbyen, Svalbard, residents leave after a few years and take their memories along. A project maps the community’s everyday memory."
 year: 2026
 venue: "Nightingale"
 type: "magazine"

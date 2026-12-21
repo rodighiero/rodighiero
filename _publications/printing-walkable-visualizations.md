@@ -1,5 +1,6 @@
 ---
 title: "Printing Walkable Visualizations"
+description: "Data visualization beyond the screen: a study of floor or walkable visualizations, printed at large scale and read by moving across them."
 year: 2018
 venue: "Transdisciplinary Imaging Conference"
 type: "conference"

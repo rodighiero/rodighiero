@@ -1,5 +1,6 @@
 ---
 title: "Conspirations des réseaux plats. Dessiner des visualisations sur une surface sphérique continue"
+description: "Dans un réseau à plat, certains individus finissent toujours aux marges. Une surface sphérique continue permet de représenter une communauté sans bords."
 year: 2020
 venue: "Études digitales"
 type: "journal"

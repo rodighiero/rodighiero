@@ -1,5 +1,6 @@
 ---
 title: "Peirce Interprets Peirce: Digitization, Automation, and Interpretation in Charles Peirce’s Manuscripts"
+description: "Transcription, text analysis, and visualization applied to Charles S. Peirce’s manuscripts: how automation can widen interpretation without replacing it."
 year: 2026
 venue: "AIUCD"
 type: "conference"

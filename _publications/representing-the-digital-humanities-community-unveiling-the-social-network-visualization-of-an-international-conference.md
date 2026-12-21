@@ -1,5 +1,6 @@
 ---
 title: "Representing the Digital Humanities Community: Unveiling the Social Network Visualization of an International Conference"
+description: "What does it mean to represent a community? Visualizations of the Digital Humanities 2014 conference, read through Peirce, Wittgenstein, and Latour."
 year: 2015
 venue: "Parsons Journal for Information Mapping"
 type: "journal"

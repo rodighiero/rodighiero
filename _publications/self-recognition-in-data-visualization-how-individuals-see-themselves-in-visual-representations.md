@@ -1,5 +1,6 @@
 ---
 title: "Self-Recognition in Data Visualization: How Individuals See Themselves in Visual Representations"
+description: "How do people recognize themselves in a data visualization? An answer built on Paul Ricœur’s theory of recognition, digital identity, and the promise."
 year: 2019
 venue: "EspacesTemps.Net"
 type: "journal"

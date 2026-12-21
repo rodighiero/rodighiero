@@ -1,5 +1,6 @@
 ---
 title: "Entretien de Dario Rodighiero, en résidence au Dicen-IDF"
+description: "Entretien avec Dario Rodighiero sur son parcours entre informatique et design, sa rencontre avec Bruno Latour et la visualisation dans l’espace public."
 year: 2024
 venue: "Université Paris-Nanterre"
 type: "interview"

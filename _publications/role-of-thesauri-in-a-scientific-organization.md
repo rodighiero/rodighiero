@@ -1,5 +1,6 @@
 ---
 title: "Role of Thesauri in a Scientific Organization"
+description: "How thesauri mediate between users, indexers, and an organization, from the Euratom Thesaurus to one for the European Commission’s Joint Research Centre."
 year: 2009
 venue: "Networks of Design"
 type: "conference"

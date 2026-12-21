@@ -1,5 +1,6 @@
 ---
 title: "Vers une littératie des données dans l’espace public : la cartographie du coronavirus dans Ars Electronica 2021"
+description: "Un ciel étoilé de 600 000 articles sur le coronavirus à Ars Electronica 2021 : comment l’espace public peut favoriser la littératie des données."
 year: 2026
 venue: "Études digitales"
 type: "journal"

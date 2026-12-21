@@ -1,5 +1,6 @@
 ---
 title: "Le pseudo-narcissisme et internet. Y a-t-il vraiment de plus en plus de narcissiques ?"
+description: "Les réseaux sociaux ne nous rendent pas plus narcissiques : selon René Girard, ils amplifient notre recherche de l’approbation des autres."
 year: 2022
 venue: "Anthropocene 2050"
 type: "magazine"

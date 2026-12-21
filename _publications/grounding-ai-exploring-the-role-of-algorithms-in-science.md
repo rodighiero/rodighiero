@@ -1,5 +1,6 @@
 ---
 title: "Grounding AI: Exploring the Role of Algorithms in Science"
+description: "A map of two million scientific papers on artificial intelligence, machine learning, and algorithms, to explore how science puts algorithms to work."
 year: 2026
 venue: "University of Groningen Press"
 place: "Groningen"

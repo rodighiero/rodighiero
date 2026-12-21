@@ -1,5 +1,6 @@
 ---
 title: "Cartographie des affinités : Démocratiser la visualisation des données"
+description: "La cartographie des affinités : une méthode de visualisation des données pour lire les organisations complexes à travers les collaborations entre personnes."
 year: 2021
 venue: "Métis Presses"
 type: "book"

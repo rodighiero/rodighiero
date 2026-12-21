@@ -1,5 +1,6 @@
 ---
 title: "The Homer’s List or How Classifications Can Be Displayed on Tablets"
+description: "Library classifications on a tablet: starting from Homer’s list of scenes on Achilles’ shield, an application displays knowledge structures as simple lists."
 year: 2013
 venue: "Classification & Visualization: Interfaces to Knowledge"
 type: "conference"

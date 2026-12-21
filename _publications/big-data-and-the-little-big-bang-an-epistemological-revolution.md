@@ -1,5 +1,6 @@
 ---
 title: "Big Data and the Little Big Bang: An Epistemological (R)evolution"
+description: "Big data is neither neutral, exhaustive, nor theory-free: a critique of its definitions that proposes a relational one and exposes a new digital divide."
 year: 2020
 venue: "Frontiers in Big Data"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "Mapping Affinities in Academic Organizations"
+description: "A map of actual and potential affinities among 1,000 scholars at EPFL’s ENAC school, drawn from publications, teaching, advising, and text mining."
 year: 2018
 venue: "Frontiers in Research Metrics and Analytics"
 type: "journal"

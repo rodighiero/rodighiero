@@ -1,5 +1,6 @@
 ---
 title: "Weather Map: A Diachronic Visual Model for Controversy Mapping"
+description: "The Weather Map borrows the visual grammar of weather charts to show how public debates evolve in the media, a tool for controversy mapping."
 year: 2023
 venue: "Zoomland: Exploring Scale in Digital History and Humanities"
 publisher: "De Gruyter"

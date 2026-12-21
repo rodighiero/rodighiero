@@ -1,5 +1,6 @@
 ---
 title: "Making Visible the Invisible Work of Scientists during the COVID-19 Pandemic"
+description: "A network visualization of scientists working on COVID-19, placed by the similarity of their writing and explorable through keywords."
 year: 2021
 venue: "Visual Culture Studies"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "Moving Pictures of Thought: Extracting Visual Knowledge in Charles S. Peirce’s Manuscripts with Vision-Language Models"
+description: "Can vision-language models read diagrams? A workflow to segment, annotate with IIIF, and caption the hybrid pages of Charles S. Peirce’s manuscripts."
 year: 2025
 venue: "Anthology of Computers and the Humanities"
 type: "conference"

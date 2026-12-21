@@ -1,5 +1,6 @@
 ---
 title: "Ethical and Aesthetical Questions on Stock Images: The Case of AI’s Depictions"
+description: "An analysis of about 7,500 Shutterstock images of AI: why faces and bodies dissolve into pixels, what this says about datafication, and why so much blue."
 year: 2024
 venue: "Lessico Di Etica Pubblica"
 type: "journal"

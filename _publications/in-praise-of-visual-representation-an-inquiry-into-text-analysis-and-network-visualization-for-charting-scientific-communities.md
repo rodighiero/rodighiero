@@ -1,5 +1,6 @@
 ---
 title: "In Praise of Visual Representation: An Inquiry into Text Analysis and Network Visualization for Charting Scientific Communities"
+description: "Mapping scientific communities by the words they share: a decade of projects combining text analysis, network visualization, and actor-network theory."
 year: 2024
 venue: "Visual Communication"
 type: "journal"

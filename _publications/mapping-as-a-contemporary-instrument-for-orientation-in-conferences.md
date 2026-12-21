@@ -1,5 +1,6 @@
 ---
 title: "Mapping as a Contemporary Instrument for Orientation in Conferences"
+description: "A map of the Digital Humanities 2019 conference places authors by shared vocabulary, helping attendees grasp the whole event and plan their visit."
 year: 2020
 venue: "AIUCD"
 type: "conference"

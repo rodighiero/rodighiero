@@ -1,5 +1,6 @@
 ---
 title: "Mapping for Multi-Source Visualization: Scientific Information Retrieval Service (SIRS)"
+description: "The design of SIRS, an information retrieval system for the Joint Research Centre that visualizes many document types with a Focus+Context interface."
 year: 2009
 venue: "Human Computer Interaction"
 type: "conference"

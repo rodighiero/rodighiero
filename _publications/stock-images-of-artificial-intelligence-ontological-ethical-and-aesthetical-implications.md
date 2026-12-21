@@ -1,5 +1,6 @@
 ---
 title: "Stock Images of Artificial Intelligence: Ontological, Ethical, and Aesthetical Implications"
+description: "The ethical problem with stock images of AI may lie less in robots and glowing brains than in the background: the pervasive use of blue."
 year: 2022
 venue: "From Wisdom to Data: Philosophical Atlas on Visual Representations of Knowledge"
 type: "chapter"

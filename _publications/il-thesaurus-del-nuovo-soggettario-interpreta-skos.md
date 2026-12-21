@@ -1,5 +1,6 @@
 ---
 title: "Il Thesaurus del Nuovo soggettario interpreta SKOS"
+description: "La conversione in SKOS del Thesaurus del Nuovo soggettario alla Biblioteca nazionale centrale di Firenze: vantaggi e problemi di un caso studio."
 year: 2010
 venue: "AIDAinformazioni"
 type: "journal"

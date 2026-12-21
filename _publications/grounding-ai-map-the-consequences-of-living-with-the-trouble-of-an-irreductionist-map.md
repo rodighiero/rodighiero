@@ -1,5 +1,6 @@
 ---
 title: "Grounding AI Map: The Consequences of Living with the Trouble of an Irreductionist Map"
+description: "A 100 m² floor map of AI research at the Danish Technical Museum, where visitors walk through science and question it with the help of language-model bots."
 year: 2025
 venue: "Revue Design Arts Medias"
 type: "journal"

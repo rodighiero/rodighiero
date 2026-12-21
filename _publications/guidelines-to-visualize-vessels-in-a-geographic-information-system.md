@@ -1,5 +1,6 @@
 ---
 title: "Guidelines to Visualize Vessels in a Geographic Information System"
+description: "Design guidelines for representing vessels on maps, written for real-time monitoring systems where clear and timely information is essential."
 year: 2010
 venue: "2010 14th International Conference Information Visualisation"
 type: "conference"

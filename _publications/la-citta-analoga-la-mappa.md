@@ -1,5 +1,6 @@
 ---
 title: "La Città Analoga, la Mappa"
+description: "La mappa della Città Analoga di Aldo Rossi (1976): il collage scomposto nei suoi riferimenti originali, con un’applicazione in realtà aumentata."
 year: 2015
 venue: "EPFL Archizoom"
 type: "map"

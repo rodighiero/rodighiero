@@ -1,5 +1,6 @@
 ---
 title: "Choreography, Design, and Technology: An Interview with Lins Derry from the metaLAB (at) Harvard"
+description: "Lins Derry of metaLAB (at) Harvard on moving from professional dance to interaction design, and on using the body to interpret abstract data."
 year: 2025
 venue: "Per–Forming Spaces"
 type: "chapter"

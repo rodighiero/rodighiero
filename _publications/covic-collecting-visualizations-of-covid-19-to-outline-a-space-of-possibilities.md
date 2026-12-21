@@ -1,5 +1,6 @@
 ---
 title: "COVIC: Collecting Visualizations of COVID-19 to Outline a Space of Possibilities"
+description: "COVIC, the COVID-19 Online Visualization Collection: about 12,000 visualizations from 3,000 articles, gathered as a resource for design research."
 year: 2022
 venue: "Design Issues"
 type: "journal"

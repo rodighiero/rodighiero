@@ -1,5 +1,6 @@
 ---
 title: "A Visual Translation of the Pandemic"
+description: "The Cartography of COVID-19 read through Walter Benjamin: how text analysis and data visualization translate pandemic science into a visual language."
 year: 2022
 venue: "Leonardo"
 type: "journal"

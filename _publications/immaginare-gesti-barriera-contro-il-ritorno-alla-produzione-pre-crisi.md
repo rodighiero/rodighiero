@@ -1,5 +1,6 @@
 ---
 title: "Immaginare gesti-barriera contro il ritorno alla produzione pre-crisi"
+description: "Bruno Latour invita a usare la crisi sanitaria per decidere a quali attività rinunciare, invece di tornare alla produzione e al regime climatico di prima."
 year: 2020
 venue: "Antinomie"
 type: "magazine"

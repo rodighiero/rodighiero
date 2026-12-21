@@ -1,5 +1,6 @@
 ---
 title: "The Trajectories Tool: Amplifying Network Visualization Complexity"
+description: "The trajectory, a visual model that adds time to networks: entities move along a vertical timeline, showing durations as well as distances."
 year: 2016
 venue: "Digital Humanities"
 type: "conference"

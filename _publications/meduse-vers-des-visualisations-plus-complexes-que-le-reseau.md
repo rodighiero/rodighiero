@@ -1,5 +1,6 @@
 ---
 title: "Méduse, vers des visualisations plus complexes que le réseau"
+description: "La trajectoire, un modèle visuel qui ajoute la durée au réseau : une ligne de temps verticale pour suivre des entités en mouvement en humanités numériques."
 year: 2017
 venue: "Chronotopies : lecture et écriture des mondes en mouvement"
 type: "chapter"

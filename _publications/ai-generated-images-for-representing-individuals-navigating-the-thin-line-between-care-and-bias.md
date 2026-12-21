@@ -1,5 +1,6 @@
 ---
 title: "AI-Generated Images for Representing Individuals: Navigating the Thin Line between Care and Bias"
+description: "What happens when AI-generated portraits stand for people in a dataset: design choices and audience reactions in a project on depression in Europe."
 year: 2025
 venue: "IEEE VIS Arts Program (VISAP)"
 type: "conference"

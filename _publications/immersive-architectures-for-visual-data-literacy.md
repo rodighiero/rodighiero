@@ -1,5 +1,6 @@
 ---
 title: "Immersive Architectures for Visual Data Literacy"
+description: "A starry sky of 600,000 coronavirus articles in the Deep Space 8K theater at Ars Electronica 2021: how immersive spaces can teach visual data literacy."
 year: 2022
 venue: "Information Design Journal"
 type: "journal"

@@ -1,5 +1,6 @@
 ---
 title: "La città analoga: the map / de kaart"
+description: "Tweede editie van de kaart van De analoge stad van Aldo Rossi (1976), met een reproductie van het paneel, een lijst van referenties en teksten."
 edition: "Tweede herziene editie"
 year: 2026
 venue: "University of Groningen Press"

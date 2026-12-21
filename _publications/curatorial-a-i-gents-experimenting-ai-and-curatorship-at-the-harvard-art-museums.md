@@ -1,5 +1,6 @@
 ---
 title: "Curatorial A(i)gents: Experimenting AI and Curatorship at the Harvard Art Museums"
+description: "Curatorial A(i)gents, metaLAB’s 2022 exhibition at the Harvard Art Museums: eleven AI installations that rethink agency in front of a collection."
 year: Forthcoming
 venue: "Journal of Curatorial Studies"
 type: "journal"

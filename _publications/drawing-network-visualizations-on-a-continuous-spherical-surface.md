@@ -1,5 +1,6 @@
 ---
 title: "Drawing Network Visualizations on a Continuous, Spherical Surface"
+description: "Flat network diagrams push some people to the margins. Drawing the network on a sphere, then projecting it like a map, gives a community no edges."
 year: 2020
 venue: "Information Visualisation"
 type: "conference"

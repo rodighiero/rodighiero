@@ -1,5 +1,6 @@
 ---
 title: "Making Sense in Motion: Information Design at &MOVE 2026"
+description: "Highlights from &MOVE 2026, the two-day information design event organized by Graphic Hunters at the Anatomiegebouw in Utrecht on June 11 and 12."
 year: 2026
 venue: "Nightingale"
 type: "magazine"

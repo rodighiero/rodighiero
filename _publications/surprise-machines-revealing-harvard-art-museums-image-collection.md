@@ -1,5 +1,6 @@
 ---
 title: "Surprise Machines: Revealing Harvard Art Museums’ Image Collection"
+description: "Surprise Machines visualizes more than 200,000 objects of the Harvard Art Museums with AI, and lets visitors explore them through body movement."
 year: 2022
 venue: "Information Design Journal"
 type: "journal"

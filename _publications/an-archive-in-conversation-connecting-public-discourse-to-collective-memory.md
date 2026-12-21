@@ -1,5 +1,6 @@
 ---
 title: "An Archive in Conversation: Connecting Public Discourse to Collective Memory"
+description: "An interactive map of 16,700 articles from Svalbardposten (2006–2024) explores collective memory with the community of Longyearbyen, Svalbard."
 year: 2026
 venue: "Amplification: VISAP ’26 Catalog"
 type: "chapter"

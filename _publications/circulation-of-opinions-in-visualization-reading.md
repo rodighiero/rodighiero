@@ -1,5 +1,6 @@
 ---
 title: "Circulation of Opinions in Visualization Reading"
+description: "How we read a data visualization in three intervals, detail, visualization, and context, explained through Luigi Ghirri’s photography and a blood test."
 year: 2016
 venue: "Valuable Visualization of Healthcare Information"
 type: "conference"

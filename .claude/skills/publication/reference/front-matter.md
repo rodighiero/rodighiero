@@ -31,6 +31,11 @@
 160 characters). It falls back to the abstract; citation metadata and JSON-LD
 `abstract` always keep the full lead.
 
+Every publication carries one, so **draft it by default when adding an entry**, and show it
+to Dario. Write it in the page's own language: name the subject and the finding or argument,
+in plain words a searcher would use, rather than repeating the opening of the abstract. State
+only what the text supports. It also supplies the entry's line in `llms.txt`.
+
 `editor`, `translator`, `publisher`, `place`, `volume`, `issue`, `pages`.
 
 These do **not** appear in the visible meta line but do appear in the formatted Chicago

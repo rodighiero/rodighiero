@@ -1,5 +1,6 @@
 ---
 title: "Are We All Narcissists? The Pseudo-Narcissism of the Internet"
+description: "Social networks do not make us narcissists: through René Girard, this chapter argues that they amplify our quest for the approval of others."
 year: 2022
 venue: "From Wisdom to Data: Philosophical Atlas on Visual Representations of Knowledge"
 type: "chapter"

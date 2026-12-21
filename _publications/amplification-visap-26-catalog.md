@@ -1,5 +1,6 @@
 ---
 title: "Amplification: VISAP ’26 Catalog"
+description: "Catalog of VISAP ’26, the IEEE VIS Arts Program in Boston: visualizations that amplify data, stories, and communities the world tends not to hear."
 year: 2026
 venue: "IEEE VIS Conference, Boston"
 type: "book"

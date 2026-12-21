@@ -1,5 +1,6 @@
 ---
 title: "Collective Care: VISAP ’25 Catalog"
+description: "Catalog of VISAP ’25, the IEEE VIS Arts Program in Vienna: what care looks like when it scales up across complex systems."
 year: 2025
 venue: "IEEE VIS Conference, Vienna"
 type: "book"
