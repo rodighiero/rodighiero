@@ -1,11 +1,13 @@
 # Explicit migration routes verified against Search Console on 7 November 2026.
 # Targets are canonical pages (optionally with a gallery filter), never aliases.
+"/Affinity-Map": "/mapping-affinities-democratizing-data-visualization"
 "/Book-Chapters": "/?type=chapter"
 "/Conference-Papers": "/?type=conference"
 "/Home-Page": "/"
 "/Journal-Articles": "/?type=journal"
 "/Magazine-Articles": "/?type=magazine"
 "/Mapping-Affinities-Cartographie-des-affinites": "/cartographie-des-affinites-democratiser-la-visualisation-des-donnees"
+"/Surprise-Machines-2": "/surprise-machines-revealing-harvard-art-museums-image-collection"
 "/The-Analogous-City-the-Map": "/the-analogous-city-the-map"
 "/advanced-interface-design-for-iiif-a-digital-tool-to-explore": "/advanced-interface-design-for-iiif-a-digital-tool-to-explore-image-collections-at-different-scales"
 "/ai-generated-images-for-representing-individuals-navigating": "/ai-generated-images-for-representing-individuals-navigating-the-thin-line-between-care-and-bias"
