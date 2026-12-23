@@ -167,7 +167,7 @@ with `citation_editor`, `DC.contributor` and JSON-LD `editor` instead.
 | Zotero imports as "Document" or guesses artwork | no venue tag *and* a `dc` value it cannot map |
 | A magazine piece imports as journalArticle | known and accepted — it carries `citation_journal_title` so the venue survives |
 | Scholar shows a one-page article | `citation_lastpage` missing or shorter than `citation_firstpage` |
-| A translation shows no alternates | `translation_of` names a slug that does not resolve — the validator warns about this by name |
+| Build aborts on `translation_of` | it names a slug that does not resolve — the validator gives the file and the slug |
 | `dateModified` is today on an old entry | `year: Forthcoming` (no valid date to fall back to) or the deploy checked out shallow — `deploy.yml` needs `fetch-depth: 0` |
 | Build aborts on a publication | `publication_validator.rb` **error** — see the **`publication`** skill. An ISSN/ISBN only ever *warns*, so a bad one ships unless the log is read |
 | An alias 404s | the redirect stub was skipped — the **`plugins`** skill has the two reasons and the warning to look for |

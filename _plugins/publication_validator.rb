@@ -117,10 +117,10 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
       @warnings << "#{slug}: edition must be a non-empty string, e.g. \"Second revised edition\""
     end
 
-    # A translation names its original by slug; an unresolved one silently costs
+    # A translation names its original by slug; an unresolved one would cost
     # the page its hreflang alternates and its forced network edge.
     if data['translation_of'] && !@slugs.include?(data['translation_of'].to_s)
-      @warnings << "#{slug}: translation_of '#{data['translation_of']}' matches no publication"
+      @errors << "#{slug}: translation_of '#{data['translation_of']}' matches no publication"
     end
   end
 
