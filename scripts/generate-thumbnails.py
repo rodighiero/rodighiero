@@ -24,65 +24,67 @@ Requires Pillow (in pyproject.toml). Run from the repo root:
 """
 
 import sys
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
-import yaml
 from PIL import Image
+
+from publications import ROOT, read_publications
 
 MAX_WIDTH = 800
 RUNGS = (400, 520)  # the smaller copies; keep in step with _card_rungs in home.html
 QUALITY = 70
 
-ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "images"
 DEST = ROOT / "images" / "@cards"
 
 
-def front_matter_img(md_path):
-    """Return the thumbnail source path from the `thumb:` front-matter field."""
-    text = md_path.read_text(encoding="utf-8")
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return None
-    fm = yaml.safe_load(parts[1]) or {}
-    return fm.get("thumb")
+def write_copies(slug, src):
+    """Write one publication's card images; return the KB of each, keyed by width."""
+    # A thumb that got smaller must not leave a stale rung behind.
+    for w in RUNGS:
+        (DEST / f"{slug}-{w}.webp").unlink(missing_ok=True)
+    out_kb = {}
+    # Always re-encode: sources are saved at high quality, so even
+    # already-small images shrink a lot at thumbnail quality.
+    with Image.open(src) as im:
+        for w, suffix in [(MAX_WIDTH, "")] + [(w, f"-{w}") for w in RUNGS]:
+            if suffix and im.width <= w:
+                continue
+            dst = DEST / f"{slug}{suffix}.webp"
+            out = im
+            if im.width > w:
+                out = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+            out.save(dst, "WEBP", quality=QUALITY, method=6)
+            out_kb[w] = dst.stat().st_size / 1024
+    return out_kb
 
 
 def main():
     failures = 0
-    total_in = 0
-    total_out = {w: 0 for w in (MAX_WIDTH, *RUNGS)}
-    for md_path in sorted((ROOT / "_publications").glob("*.md")):
-        rel = front_matter_img(md_path)
+    jobs = []
+    for slug, front, _ in read_publications():
+        rel = front.get("thumb")
         if not rel:
-            print(f"warning: no thumb in {md_path.name}", file=sys.stderr)
+            print(f"warning: no thumb in {slug}.md", file=sys.stderr)
             continue
-        src = SOURCE / rel
-        if not src.is_file():
-            print(f"error: missing {src}", file=sys.stderr)
+        if not (SOURCE / rel).is_file():
+            print(f"error: missing {SOURCE / rel}", file=sys.stderr)
             failures += 1
             continue
-        DEST.mkdir(parents=True, exist_ok=True)
-        # A thumb that got smaller must not leave a stale rung behind.
-        for w in RUNGS:
-            (DEST / f"{md_path.stem}-{w}.webp").unlink(missing_ok=True)
-        in_kb = src.stat().st_size / 1024
-        out_kb = []
-        # Always re-encode: sources are saved at high quality, so even
-        # already-small images shrink a lot at thumbnail quality.
-        with Image.open(src) as im:
-            for w, suffix in [(MAX_WIDTH, "")] + [(w, f"-{w}") for w in RUNGS]:
-                if suffix and im.width <= w:
-                    continue
-                dst = DEST / f"{md_path.stem}{suffix}.webp"
-                out = im
-                if im.width > w:
-                    out = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-                out.save(dst, "WEBP", quality=QUALITY, method=6)
-                out_kb.append(f"{dst.stat().st_size / 1024:.0f}")
-                total_out[w] += dst.stat().st_size / 1024
-        total_in += in_kb
-        print(f"{rel}: {in_kb:.0f} KB -> {' / '.join(out_kb)} KB")
+        jobs.append((slug, rel))
+
+    DEST.mkdir(parents=True, exist_ok=True)
+    total_in = 0
+    total_out = {w: 0 for w in (MAX_WIDTH, *RUNGS)}
+    # Threads are enough: Pillow releases the GIL while it encodes.
+    with ThreadPoolExecutor() as pool:
+        written = pool.map(lambda job: write_copies(job[0], SOURCE / job[1]), jobs)
+        for (_, rel), out_kb in zip(jobs, written):
+            in_kb = (SOURCE / rel).stat().st_size / 1024
+            total_in += in_kb
+            for w, kb in out_kb.items():
+                total_out[w] += kb
+            print(f"{rel}: {in_kb:.0f} KB -> {' / '.join(f'{kb:.0f}' for kb in out_kb.values())} KB")
     widths = ", ".join(f"{w}px {kb:.0f} KB" for w, kb in total_out.items())
     print(f"\ntotal: {total_in:.0f} KB -> {widths}")
     return 1 if failures else 0

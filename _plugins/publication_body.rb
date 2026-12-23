@@ -10,8 +10,8 @@
 # <ol class="references">, the markup Google Scholar's inclusion guidelines name
 # for HTML reference lists. The Markdown keeps writing `- ` bullets, so no
 # publication file changes. CSS hides the markers and gives each entry a hanging
-# indent. Only headings in the bibliography vocabulary
-# match, in every language the corpus uses. The research-cluster
+# indent. Only headings listed in
+# _data/bibliography_headings.yml match. The research-cluster
 # list sits outside the body this filter sees.
 module Jekyll
   module BodyFilter
@@ -43,16 +43,16 @@ module Jekyll
       end
     end
 
-    HEADINGS = /\A(?:references|références|referenties|bibliography|bibliographie|bibliografia)\b/i
     # The heading text may not cross another heading tag; a plain lazy `.*?`
     # would start at an earlier <h2> and swallow the body up to the list.
     HEADING_LIST_RE = %r{(<h([1-6])\b[^>]*>((?:(?!</?h[1-6]\b).)*?)</h\2>\s*)<ul>(.*?)</ul>}m
 
     def ordered_references(input)
+      headings = /\A(?:#{@context.registers[:site].data['bibliography_headings'].join('|')})\b/i
       input.to_s.gsub(HEADING_LIST_RE) do |match|
         head, _level, text, items = $1, $2, $3, $4
         # A nested list would make the lazy match stop at the inner </ul>.
-        if text.gsub(/<[^>]*>/, '').strip.match?(HEADINGS) && !items.include?('<ul')
+        if text.gsub(/<[^>]*>/, '').strip.match?(headings) && !items.include?('<ul')
           "#{head}<ol class=\"references\">#{items}</ol>"
         else
           match

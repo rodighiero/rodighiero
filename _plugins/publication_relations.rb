@@ -18,16 +18,15 @@
 class Jekyll::PublicationRelationsGenerator < Jekyll::Generator
   def generate(site)
     docs = site.collections['publications'].docs
-    by_slug = docs.to_h { |doc| [slug(doc), doc] }
+    by_slug = docs.to_h { |doc| [doc.basename_without_ext, doc] }
     translations = docs.select { |doc| doc.data['translation_of'] }
                        .group_by { |doc| doc.data['translation_of'].to_s }
 
     docs.each do |doc|
       origin = by_slug[doc.data['translation_of'].to_s] || doc
-      siblings = translations.fetch(slug(origin), [])
+      siblings = translations.fetch(origin.basename_without_ext, [])
       doc.data['translation_set'] = siblings.empty? ? [] : [origin, *siblings].map { |d| ref(d) }
-      doc.data['translated_by'] = translations.fetch(slug(doc), []).map { |d| ref(d) }
-      doc.data.delete('publication_cluster')
+      doc.data['translated_by'] = translations.fetch(doc.basename_without_ext, []).map { |d| ref(d) }
     end
 
     network = site.data['network'] || {}
@@ -39,7 +38,7 @@ class Jekyll::PublicationRelationsGenerator < Jekyll::Generator
 
       items = members.map { |doc| citation_ref(doc) }
       group = { 'title' => cluster.fetch('title'), 'number' => index + 1, 'items' => items }
-      members.each { |doc| groups[slug(doc)] = group }
+      members.each { |doc| groups[doc.basename_without_ext] = group }
     end
 
     # Outside a named cluster, the page's three closest works — the node's
@@ -57,10 +56,6 @@ class Jekyll::PublicationRelationsGenerator < Jekyll::Generator
   end
 
   private
-
-  def slug(doc)
-    doc.url.delete_prefix('/')
-  end
 
   def ref(doc)
     doc.data.slice('title', 'edition', 'lang', 'type', 'doi').merge('url' => doc.url)

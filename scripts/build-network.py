@@ -27,15 +27,15 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 import numpy as np
 import yaml
-from sentence_transformers import SentenceTransformer
 
-ROOT = Path(__file__).resolve().parent.parent
+from publications import ROOT, read_publications
 
 # ── Homepage preview ──────────────────────────────────────────────────────────
 # The gallery's network and research-cluster cards each show a miniature of the
@@ -50,7 +50,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PREVIEW_DIR = ROOT / "_includes"
 PREVIEW_PATH = PREVIEW_DIR / "network-preview.svg"
 PREVIEW_CLUSTER_GLOB = "network-cluster-*.svg"
-PREVIEW_NODE_R = 3.0
 PREVIEW_NODE_STROKE = 0.5
 PREVIEW_LINK_STROKE = 0.5
 PREVIEW_TRANS_STROKE = 0.9  # dashed translation edge, as in the live view
@@ -60,7 +59,6 @@ PREVIEW_DIM_OPACITY = 0.5   # everything outside a cluster, as .filtered-out in 
 PREVIEW_INK = "currentColor"
 PREVIEW_NODE_FILL = "var(--bg, #fff)"
 PREVIEW_MARGIN = 18         # keeps edge nodes off the border of the viewBox
-PUBS_DIR = ROOT / "_publications"
 OUT = ROOT / "_data" / "network.json"
 LAYOUT_SCRIPT = ROOT / "scripts" / "layout-network.js"
 # Local, gitignored embedding cache: maps a per-document key (model + seq length
@@ -107,18 +105,13 @@ def _save_trans_cache(cache: dict[str, str]) -> None:
     TRANS_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
 
 
-def _get_translator(lang: str, models: dict) -> tuple:
-    """Lazily load the opus-mt tokenizer/model for a source language."""
-    if lang not in models:
-        from transformers import MarianMTModel, MarianTokenizer
+def _load_translator(lang: str) -> tuple:
+    """Load the opus-mt tokenizer/model for a source language."""
+    from transformers import MarianMTModel, MarianTokenizer
 
-        name = OPUS_MODELS[lang]
-        print(f"loading translator {name}…", file=sys.stderr)
-        models[lang] = (
-            MarianTokenizer.from_pretrained(name),
-            MarianMTModel.from_pretrained(name),
-        )
-    return models[lang]
+    name = OPUS_MODELS[lang]
+    print(f"loading translator {name}…", file=sys.stderr)
+    return MarianTokenizer.from_pretrained(name), MarianMTModel.from_pretrained(name)
 
 
 def _chunk_text(text: str) -> list[str]:
@@ -137,9 +130,7 @@ def _chunk_text(text: str) -> list[str]:
     return chunks
 
 
-def _translate_many(
-    items: list[tuple[str, str]], cache: dict[str, str], models: dict
-) -> list[str]:
+def _translate_many(items: list[tuple[str, str]]) -> list[str]:
     """Machine-translate (lang, text) pairs to English, returned in input order and
     cached per source text. Deterministic (beam search, no sampling), so a given
     source text always yields the same English.
@@ -149,6 +140,7 @@ def _translate_many(
     language before batching, so a batch of 8 can span several documents
     instead of being capped at one document's own (often under-8) chunk count.
     """
+    cache = _load_trans_cache()
     out: list[str | None] = [None] * len(items)
     # Cache misses only, bucketed by language: pos -> where the result belongs.
     todo: dict[str, list[tuple[int, str, str]]] = {}  # lang -> [(pos, key, text)]
@@ -163,7 +155,7 @@ def _translate_many(
             out[pos] = cached
 
     for lang, entries in todo.items():
-        tok, mdl = _get_translator(lang, models)
+        tok, mdl = _load_translator(lang)
         # Chunk every document first, recording each one's span in the pooled list.
         spans: list[tuple[int, str, int, int]] = []  # (pos, key, start, end)
         chunks: list[str] = []
@@ -184,12 +176,12 @@ def _translate_many(
             cache[key] = result
             out[pos] = result
 
+    if todo:
+        _save_trans_cache(cache)
     return out
 
 
-def precompute_layout(
-    nodes: list[dict], similarity: list[list[float]], translations: dict[int, int]
-) -> dict:
+def precompute_layout(similarity: list[list[float]], translations: dict[int, int]) -> dict:
     """Bake the force-directed layout offline via the shared Node script.
 
     layout-network.js reuses the exact d3-force config the browser used to run
@@ -200,9 +192,7 @@ def precompute_layout(
     similarity edge), so the layout arranges them appended to their source.
     Returns {canvas, params, positions, links}.
     """
-    payload = json.dumps(
-        {"nodes": nodes, "similarity": similarity, "translations": translations}
-    )
+    payload = json.dumps({"similarity": similarity, "translations": translations})
     proc = subprocess.run(
         ["node", str(LAYOUT_SCRIPT)],
         input=payload,
@@ -355,9 +345,7 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
         toks = _tokens(p["text"])
         grams = list(toks)
         grams += [f"{toks[k]} {toks[k + 1]}" for k in range(len(toks) - 1)]
-        counts: dict[str, int] = {}
-        for g in grams:
-            counts[g] = counts.get(g, 0) + 1
+        counts = Counter(grams)
         doc_terms.append(counts)
         for g in counts:
             df[g] = df.get(g, 0) + 1
@@ -437,8 +425,6 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
                 "label": label,
                 "terms": lt[1:],
                 "slugs": [pubs[i]["slug"] for i in ordered],
-                "year_start": ys,
-                "year_end": ye,
                 "span": f"{ys}–{ye}" if ys is not None else "",
                 "size": n_works(members),
             }
@@ -447,12 +433,6 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
     for k, c in enumerate(clusters):
         c["id"] = k
         c["action"] = f"cluster:{k}"
-
-    # The bounds are popped here: they exist to print `span`, and nothing downstream
-    # reads them off the artifact — the homepage shows `span`, already formatted.
-    for c in clusters:
-        c.pop("year_start")
-        c.pop("year_end")
     return order_cluster_cards(clusters, pubs)
 
 
@@ -507,12 +487,13 @@ def order_cluster_cards(clusters: list[dict], pubs: list[dict]) -> list[dict]:
 # Reinhart's two texts and Rossi's follow the references and were dropped whole,
 # leaving a quarter of that file to speak for it.
 #
-# The heading list is every form the corpus actually uses, in all four
-# languages; the loose tail catches "Bibliographie complémentaire". Missing a
+# The heading list, _data/bibliography_headings.yml, is every form the corpus
+# actually uses, in every language; the loose tail catches "Bibliographie complémentaire". Missing a
 # form is not a harmless omission — it puts a page of citations into the
 # embedding, which is the one thing this scrubber exists to prevent.
+_BIB_HEADINGS  = yaml.safe_load((ROOT / "_data" / "bibliography_headings.yml").read_text(encoding="utf-8"))
 _BIB_SECTION   = re.compile(
-    r"^##\s+(?:References|Bibliography|Bibliografia|Bibliographie|Références|Riferimenti|Referenties)[^\n]*$.*?(?=^##\s|\Z)",
+    rf"^##\s+(?:{'|'.join(_BIB_HEADINGS)})[^\n]*$.*?(?=^##\s|\Z)",
     re.M | re.S,
 )
 _FOOTNOTE_DEF  = re.compile(r"^\[\^[^\]]+\]:.*(?:\n[ \t]+.*)*", re.M)  # def + indented continuations
@@ -556,16 +537,8 @@ def _clean_body(body: str) -> str:
     return body
 
 
-def parse_pub(path: Path) -> dict | None:
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---"):
-        return None
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return None
-    fm = yaml.safe_load(parts[1]) or {}
-    body = _clean_body(parts[2].replace(EXCERPT_SEPARATOR, " ").strip())
-    slug = path.stem
+def parse_pub(slug: str, fm: dict, body: str) -> dict:
+    body = _clean_body(body.replace(EXCERPT_SEPARATOR, " ").strip())
     return {
         "slug": slug,
         "title": fm.get("title", slug),
@@ -581,7 +554,7 @@ def _pt(v: float) -> str:  # trim trailing zeros to keep the file small
     return f"{v:.1f}".rstrip("0").rstrip(".")
 
 
-def _preview_frame(nodes: list[dict]) -> tuple[float, float, float, float]:
+def _preview_frame(nodes: list[dict], node_r: float) -> tuple[float, float, float, float]:
     """viewBox origin and size for a miniature: (min_x, min_y, width, height).
 
     Frame the graph on its barycentre rather than on its bounding box: each axis
@@ -593,7 +566,7 @@ def _preview_frame(nodes: list[dict]) -> tuple[float, float, float, float]:
     """
     xs = [n["x"] for n in nodes]
     ys = [n["y"] for n in nodes]
-    pad = PREVIEW_MARGIN + PREVIEW_NODE_R
+    pad = PREVIEW_MARGIN + node_r
     cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
     half_w = max(cx - min(xs), max(xs) - cx) + pad
     half_h = max(cy - min(ys), max(ys) - cy) + pad
@@ -605,6 +578,7 @@ def _preview_layer(
     links: list[dict],
     marks: list[dict],
     origin: tuple[float, float],
+    node_r: float,
     opacity: float | None = None,
 ) -> list[str]:
     """One drawing layer of a miniature: `links` under `marks`.
@@ -634,7 +608,7 @@ def _preview_layer(
     parts.append(f'<g fill="{PREVIEW_NODE_FILL}" stroke-width="{PREVIEW_NODE_STROKE}">')
     for n in marks:
         parts.append(
-            f'<circle cx="{_pt(n["x"] - min_x)}" cy="{_pt(n["y"] - min_y)}" r="{PREVIEW_NODE_R}"/>'
+            f'<circle cx="{_pt(n["x"] - min_x)}" cy="{_pt(n["y"] - min_y)}" r="{node_r}"/>'
         )
     parts.append("</g>")
     if opacity is not None:
@@ -646,9 +620,10 @@ def _write_preview(
     path: Path,
     nodes: list[dict],
     layers: list[tuple[list[dict], list[dict], float | None]],
+    node_r: float,
 ) -> None:
     """Write one miniature SVG: its `layers` drawn in order into the shared frame."""
-    min_x, min_y, w, h = _preview_frame(nodes)
+    min_x, min_y, w, h = _preview_frame(nodes, node_r)
     parts = [
         '{%- comment -%} Generated by scripts/build-network.py — do not edit. {%- endcomment -%}',
         f'<svg class="network-preview" xmlns="http://www.w3.org/2000/svg" '
@@ -656,12 +631,14 @@ def _write_preview(
         f'fill="none" stroke="{PREVIEW_INK}" aria-hidden="true" focusable="false">',
     ]
     for layer_links, marks, opacity in layers:
-        parts += _preview_layer(nodes, layer_links, marks, (min_x, min_y), opacity)
+        parts += _preview_layer(nodes, layer_links, marks, (min_x, min_y), node_r, opacity)
     parts.append("</svg>")
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
-def write_preview_svgs(nodes: list[dict], links: list[dict], clusters: list[dict]) -> None:
+def write_preview_svgs(
+    nodes: list[dict], links: list[dict], clusters: list[dict], node_r: float
+) -> None:
     """Write the homepage cards' miniatures of the graph.
 
     A true reduction of the live view: the same baked coordinates and the same
@@ -674,9 +651,10 @@ def write_preview_svgs(nodes: list[dict], links: list[dict], clusters: list[dict
     cluster — the same frame and the same geometry, with the cluster at full ink
     and everything else faded, exactly as clicking that card fades the live view.
     So the cards read as small multiples of a single map, and each tile is a
-    picture of where its cluster sits in the body of work.
+    picture of where its cluster sits in the body of work. `node_r` is the marker
+    radius layout-network.js reports, so a retune there reaches the miniatures too.
     """
-    _write_preview(PREVIEW_PATH, nodes, [(links, nodes, None)])
+    _write_preview(PREVIEW_PATH, nodes, [(links, nodes, None)], node_r)
     print(
         f"wrote {PREVIEW_PATH.relative_to(ROOT)}: "
         f"{len(nodes)} nodes, {len(links)} links, {PREVIEW_PATH.stat().st_size:,} bytes",
@@ -698,6 +676,7 @@ def write_preview_svgs(nodes: list[dict], links: list[dict], clusters: list[dict
             path,
             nodes,
             [(outside, dim, PREVIEW_DIM_OPACITY), (inside, lit, None)],
+            node_r,
         )
         fresh.add(path.name)
         print(
@@ -715,7 +694,7 @@ def write_preview_svgs(nodes: list[dict], links: list[dict], clusters: list[dict
 
 
 def main() -> int:
-    pubs: list[dict] = [r for r in (parse_pub(p) for p in sorted(PUBS_DIR.glob("*.md"))) if r]
+    pubs: list[dict] = [parse_pub(*entry) for entry in read_publications()]
     print(f"loaded {len(pubs)} publications", file=sys.stderr)
 
     # Validate translation_of references up front: each must point to an
@@ -737,45 +716,35 @@ def main() -> int:
     # the `related` lists and are attached to it by a forced dashed edge. The
     # `similarity` matrix and the graph are built from these original vectors;
     # non-English originals are first-class similarity nodes.
-    en_idx = [i for i, p in enumerate(pubs) if p["lang"] == "en"]
-    en_texts = [pubs[i]["text"] for i in en_idx]
-    keys = [_cache_key(t) for t in en_texts]
+    texts = {p["slug"]: p["text"] for p in pubs if p["lang"] == "en"}  # slug -> English text
+    n_english = len(texts)
 
     # Non-English originals (a non-English publication that is not itself a
     # translation): translate → English, so they can be embedded alongside the
     # English works and ranked against them for suggestions.
-    ne_orig_idx = [
-        i for i, p in enumerate(pubs) if p["lang"] != "en" and not p.get("translation_of")
-    ]
-    trans_cache = _load_trans_cache()
-    translators: dict = {}
-    ne_texts: list[str] = []
-    if ne_orig_idx:
+    foreign = [p for p in pubs if p["lang"] != "en" and not p.get("translation_of")]
+    if foreign:
         print(
-            f"translating {len(ne_orig_idx)} non-English original(s) to English…",
+            f"translating {len(foreign)} non-English original(s) to English…",
             file=sys.stderr,
         )
-        ne_texts = _translate_many(
-            [(pubs[i]["lang"], pubs[i]["text"]) for i in ne_orig_idx],
-            trans_cache,
-            translators,
-        )
-        if translators:  # persist only if a model actually ran
-            _save_trans_cache(trans_cache)
-    ne_keys = [_cache_key(t) for t in ne_texts]
+        translated = _translate_many([(p["lang"], p["text"]) for p in foreign])
+        texts.update(zip((p["slug"] for p in foreign), translated))
 
     # Encode only what the cache is missing; a run with no text changes never
     # loads the model at all.
     cache = _load_cache()
-    all_keys, all_texts = keys + ne_keys, en_texts + ne_texts
-    missing = [(k, t) for k, t in zip(all_keys, all_texts) if k not in cache]
+    keys = {slug: _cache_key(t) for slug, t in texts.items()}
+    missing = [(keys[slug], t) for slug, t in texts.items() if keys[slug] not in cache]
     print(
-        f"embedding {len(all_texts)} documents "
-        f"({len(en_idx)} English + {len(ne_orig_idx)} translated) — "
-        f"{len(all_texts) - len(missing)} cached, {len(missing)} to encode…",
+        f"embedding {len(texts)} documents "
+        f"({n_english} English + {len(foreign)} translated) — "
+        f"{len(texts) - len(missing)} cached, {len(missing)} to encode…",
         file=sys.stderr,
     )
     if missing:
+        from sentence_transformers import SentenceTransformer  # slow import: torch
+
         print(f"loading model {MODEL_NAME}…", file=sys.stderr)
         model = SentenceTransformer(
             MODEL_NAME, revision=MODEL_REVISION, device=DEVICE, trust_remote_code=True
@@ -786,7 +755,7 @@ def main() -> int:
         )
         for (k, _), v in zip(missing, new_vecs):
             cache[k] = np.asarray(v, dtype=np.float32)
-        _save_cache({k: cache[k] for k in all_keys})  # persist, pruning stale entries
+        _save_cache({k: cache[k] for k in keys.values()})  # persist, pruning stale entries
 
     # No "i": a node's index is its position in this list, which every consumer
     # already has — layout-network.js numbers its own simulation nodes from the
@@ -808,11 +777,7 @@ def main() -> int:
     def _work(p: dict) -> str:
         return p.get("translation_of") or p["slug"]
 
-    vec_by_slug: dict[str, np.ndarray] = {
-        pubs[i]["slug"]: cache[keys[j]] for j, i in enumerate(en_idx)
-    }
-    for j, i in enumerate(ne_orig_idx):
-        vec_by_slug[pubs[i]["slug"]] = cache[ne_keys[j]]
+    vec_by_slug: dict[str, np.ndarray] = {slug: cache[k] for slug, k in keys.items()}
     for p in pubs:  # a translation borrows its source's vector
         if p.get("translation_of"):
             vec_by_slug[p["slug"]] = vec_by_slug[p["translation_of"]]
@@ -842,14 +807,7 @@ def main() -> int:
             key=lambda i: (-sim[d][i], i),
         )[:RELATED_K]
         node["related"] = [
-            {
-                "slug": pubs[i]["slug"],
-                "title": pubs[i]["title"],
-                "url": pubs[i]["url"],
-                "lang": pubs[i]["lang"],
-                "sim": round(float(sim[d][i]), 4),
-            }
-            for i in ranked
+            {"slug": pubs[i]["slug"], "sim": round(float(sim[d][i]), 4)} for i in ranked
         ]
 
     # ── Translations join the layout, appended to their originals ──
@@ -871,7 +829,7 @@ def main() -> int:
         f"baking layout (node) — {len(nodes)} nodes, {len(translations)} translations…",
         file=sys.stderr,
     )
-    layout = precompute_layout(nodes, similarity, translations)
+    layout = precompute_layout(similarity, translations)
     _clear = layout.get("clearance") or {}
     print(
         f"node/edge clearance: {_clear.get('atSettle')} at settle, "
@@ -938,7 +896,9 @@ def main() -> int:
     print(f"wrote {OUT.relative_to(ROOT)}: {OUT.stat().st_size:,} bytes", file=sys.stderr)
 
     # The homepage cards' miniatures, from the very same positions written above.
-    write_preview_svgs(nodes, layout["links"], clusters)
+    write_preview_svgs(
+        nodes, layout["links"], clusters, float(layout["params"]["node_radius"])
+    )
 
     # Layer the card text (titles/filter labels) on top — a separate, model-free
     # step so it can also be re-run alone. See scripts/build-cards.py.

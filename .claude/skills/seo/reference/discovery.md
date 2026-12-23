@@ -46,8 +46,8 @@ tell crawlers the homepage changed. `system_commit_date.rb` derives the exclusio
 Jekyll's own `exclude:` rather than keeping a parallel copy, with two adjustments Jekyll
 cannot supply:
 
-- `UNPUBLISHED` — tracked dot-paths Jekyll drops implicitly (`.claude`, `.github`,
-  `.gitignore`), which are not in `exclude:` but never reach the build.
+- `UNPUBLISHED` — every root dot-path (`.*`), which Jekyll drops implicitly: they are not in
+  `exclude:` but never reach the build.
 - `PUBLISHED_ANYWAY` — `README.md`, excluded from the build but *is* the homepage bio, so a
   change to it really is a change to the page.
 

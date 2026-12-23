@@ -85,12 +85,11 @@ def main():
                 dates.append(revision)
         modified = max(dates, key=datetime.fromisoformat)
         if modified != stamp.text:
-            for template in ['"dateModified":"{}"', 'property="article:modified_time" content="{}"']:
-                old = template.format(stamp.text)
-                if source.count(old) != 1:
-                    raise ValueError(f'{path}: expected one {old}')
-                source = source.replace(old, template.format(modified))
-            page.write_text(source)
+            # By value, not by markup: every copy of the commit date on the page (JSON-LD,
+            # article:modified_time, og:updated_time) moves with it, however it is written.
+            if stamp.text not in source:
+                raise ValueError(f'{path}: commit date {stamp.text} is not on the page')
+            page.write_text(source.replace(stamp.text, modified))
             stamp.text = modified
         state[path] = [digest, modified]
     tree.write(sitemap, encoding='utf-8', xml_declaration=True)

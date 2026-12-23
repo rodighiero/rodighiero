@@ -85,7 +85,7 @@ CLUSTER_CARDS = {
 }
 
 
-def enrich_clusters(clusters: list[dict]) -> list[dict]:
+def enrich_clusters(clusters: list[dict]) -> None:
     """Add `title`, `description` and `filter_label` to each cluster from its auto `label`."""
     unkeyed = []
     for c in clusters:
@@ -112,7 +112,6 @@ def enrich_clusters(clusters: list[dict]) -> list[dict]:
             "Add the key(s) to build-cards.py and re-run.",
             file=sys.stderr,
         )
-    return clusters
 
 
 def main() -> int:

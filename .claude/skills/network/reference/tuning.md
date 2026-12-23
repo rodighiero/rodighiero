@@ -28,7 +28,6 @@ Python) because the layout is what consumes it.
 | `GRAVITY` | 0.45 | pull toward the well. Above ~0.6 it overpowers the link force and every edge is drawn at the same length |
 | `LINK_DIST_BASE` / `LINK_DIST_SPAN` | 10 / 38 | edge length as a function of similarity |
 | `LAYOUT_TICKS` | 1400 | simulation length |
-| `ANCHOR` | `center` | one gravity well, so clusters settle as islands. `ring` centres the largest component and pins the rest on a perimeter — wrong for this many-small-components graph, which it scatters into a halo |
 | `CANVAS_W` / `CANVAS_H` | 564 / 564 | the stage's own square, so the client's fit is 1:1 on desktop and everything baked in px is drawn at the size it was measured at |
 | `FIT_MARGIN` | 40 | label headroom — a hovered two-line title reaches ~37px above its node |
 
@@ -62,7 +61,7 @@ measures again. The build prints `node/edge clearance: N at settle, M after K pa
 `M` must be 0.
 
 Four of these constants are **shipped to the page** in `network.json`'s `params`:
-`NODE_RADIUS` (which the view draws its markers at) and `MUTUAL_K` / `STRONG_SIM` /
+`NODE_RADIUS` (which the view and the miniatures draw their markers at) and `MUTUAL_K` / `STRONG_SIM` /
 `FALLBACK_SIM` (which the network view's legend quotes, via Liquid). Retuning any of them
 therefore updates the page by itself — there is no copy in `_layouts/home.html` to chase.
 The change still needs a rebuild to reach the JSON.
@@ -111,7 +110,6 @@ URLs and `network-cluster-<id>.svg`) is assigned by size before this sort runs.
 
 | Constant | Default | Mirrors |
 |---|---|---|
-| `PREVIEW_NODE_R` | 3.0 | live `NODE_RADIUS` |
 | `PREVIEW_LINK_STROKE` / `PREVIEW_NODE_STROKE` | 0.5 | live link stroke |
 | `PREVIEW_TRANS_STROKE` / `PREVIEW_TRANS_DASH` | 0.9 / `3 2.5` | the dashed translation edge |
 | `PREVIEW_FALLBACK_OPACITY` | 0.5 | the weaker `fb` tier |
@@ -129,4 +127,5 @@ reading as small multiples of one map.
 
 - Title-only and body-only embeddings — both tested, both worse than title + full text.
 - A multilingual embedding model — rejected in favour of MT into one English space.
-- `ANCHOR: ring` — see above.
+- Ring anchoring (largest component centred, the rest pinned on a perimeter) — scatters this
+  many-small-components graph into a halo. One gravity well lets clusters settle as islands.

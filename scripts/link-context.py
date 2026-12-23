@@ -58,20 +58,20 @@ def source_files() -> list[Path]:
     return files
 
 
-def front_matter_bounds(lines: list[str]) -> tuple[int, int] | None:
+def front_matter_end(lines: list[str]) -> int | None:
     if not lines or lines[0].strip() != "---":
         return None
     for j in range(1, len(lines)):
         if lines[j].strip() == "---":
-            return (0, j)
+            return j
     return None
 
 
 def front_matter_title(lines: list[str]) -> str | None:
-    fm = front_matter_bounds(lines)
-    if not fm:
+    end = front_matter_end(lines)
+    if not end:
         return None
-    for line in lines[1:fm[1]]:
+    for line in lines[1:end]:
         m = re.match(r'\s*title\s*:\s*"?([^"\n]+?)"?\s*$', line)
         if m:
             return m.group(1).strip()
@@ -79,8 +79,8 @@ def front_matter_title(lines: list[str]) -> str | None:
 
 
 def extract_context(lines: list[str], i: int) -> tuple[str, str]:
-    fm = front_matter_bounds(lines)
-    if fm and fm[0] < i < fm[1]:
+    fm_end = front_matter_end(lines)
+    if fm_end and 0 < i < fm_end:
         field = lines[i].split(":", 1)[0].strip()
         title = front_matter_title(lines) or "(untitled)"
         return ("front matter", f"`{field}` field of *{title}*")

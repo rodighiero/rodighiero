@@ -5,7 +5,6 @@ never calls Crossref at build time or from a reader's browser. Existing verified
 entries survive missing deposits and request failures. Conflicts abort the update.
 """
 import json
-from pathlib import Path
 import re
 import time
 import unicodedata
@@ -13,9 +12,8 @@ from urllib.parse import quote
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-import yaml
+from publications import ROOT, doi_id, read_publications
 
-ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_data" / "people.json"
 
 
@@ -74,11 +72,10 @@ def fetch_authors(doi):
 def main():
     people = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     works = {}
-    for path in sorted((ROOT / "_publications").glob("*.md")):
-        front = yaml.safe_load(path.read_text().split("---", 2)[1])
-        doi = re.fullmatch(r"https?://(?:dx\.)?doi.org/(10\..+)", str(front.get("doi", "")))
+    for _, front, _ in read_publications():
+        doi = doi_id(front.get("doi"))
         if doi:
-            names = works.setdefault(doi[1], set())
+            names = works.setdefault(doi, set())
             names.update(str(front.get("author", "")).split(" and "))
     failures = []
     for doi, names in works.items():

@@ -1,0 +1,10 @@
+# The headings that open a publication's reference list, in every language the corpus uses.
+# Read by _plugins/publication_body.rb (marks the list up for Google Scholar) and
+# scripts/build-network.py (keeps citations out of the embedding).
+- References
+- Bibliography
+- Bibliografia
+- Bibliographie
+- Références
+- Riferimenti
+- Referenties

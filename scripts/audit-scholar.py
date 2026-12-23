@@ -27,7 +27,8 @@ import xml.etree.ElementTree as ET
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+from publications import ROOT, doi_id, read_publications
+
 BASE = yaml.safe_load((ROOT / '_config.yml').read_text())['url']
 TYPES = yaml.safe_load((ROOT / '_data/publication_types.yml').read_text())
 CATEGORIES = ('scholar', 'source', 'convention', 'note')
@@ -56,7 +57,6 @@ class Page(HTMLParser):
         self.alternates = {}
         self.h1 = []
         self.stack = []
-        self.abstract_seen = False
         self.abstract_hidden = False
         self.body_seen = False
         self.body_hidden = False
@@ -92,7 +92,7 @@ class Page(HTMLParser):
         is_abstract = tag == 'div' and 'abstract' in classes and not parent['abstract']
         is_body = tag == 'div' and 'body' in classes and not parent['body']
         if is_abstract:
-            self.abstract_seen, self.abstract_hidden = True, hidden
+            self.abstract_hidden = hidden
         if is_body:
             self.body_seen, self.body_hidden = True, hidden
         self.stack.append({'tag': tag, 'hidden': hidden,
@@ -201,7 +201,7 @@ def translation_sets(publications):
     return expected
 
 
-def audit(item, site_dir=None, expected_alternates=None):
+def audit(item, site_dir, expected_alternates):
     slug, front, body_source = item
     url = BASE + '/' + slug
     lang = front.get('lang', 'en')
@@ -274,7 +274,7 @@ def audit(item, site_dir=None, expected_alternates=None):
         finding('source', 'Page tags present but the source has no pages')
 
     # Language alternates: the exact set translation_of implies, no more, no fewer.
-    want = (expected_alternates or {}).get(slug, {})
+    want = expected_alternates.get(slug, {})
     if p.alternates != want:
         missing = sorted(set(want) - set(p.alternates))
         extra = sorted(set(p.alternates) - set(want))
@@ -371,8 +371,8 @@ def audit(item, site_dir=None, expected_alternates=None):
     for doi in p.meta['citation_doi']:
         if not re.fullmatch(r'10\.\d{4,9}/\S+', doi):
             finding('source', 'Invalid citation DOI')
-    expected_doi = re.fullmatch(r'https?://(?:dx\.)?doi.org/(10\..+)', front.get('doi') or '')
-    if p.meta['citation_doi'] != ([expected_doi[1]] if expected_doi else []):
+    expected_doi = doi_id(front.get('doi'))
+    if p.meta['citation_doi'] != ([expected_doi] if expected_doi else []):
         finding('source', 'citation_doi differs from publication source')
     for pdf in p.meta['citation_pdf_url']:
         parsed = urlparse(pdf)
@@ -393,10 +393,7 @@ def main():
     args = parser.parse_args()
     report = args.report or (Path('/tmp/rodighiero-scholar-build-audit.md') if args.site_dir else ROOT / 'scripts/scholar-audit.md')
     snapshot = args.snapshot or Path('/tmp/rodighiero-scholar-build-audit.json' if args.site_dir else '/tmp/rodighiero-scholar-audit.json')
-    publications = []
-    for path in sorted((ROOT / '_publications').glob('*.md')):
-        _, front_text, body = path.read_text().split('---', 2)
-        publications.append((path.stem, yaml.safe_load(front_text), body))
+    publications = list(read_publications())
     expected_alternates = translation_sets([(slug, front) for slug, front, _ in publications])
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(lambda item: audit(item, args.site_dir, expected_alternates), publications))
@@ -464,7 +461,7 @@ def main():
               '- An external publisher or repository PDF is not suitable for this domain’s `citation_pdf_url`: Scholar requires the linked PDF in the same subdirectory as the abstract page. HTML full text can remain indexable without a local PDF.',
               '- Do not infer “not indexed” from inaccessible Scholar results or from missing ordinary search results.', '']
     report.write_text('\n'.join(lines))
-    error_count = len(shared_errors) + sum(len(r.get('errors', r['findings'])) for r in rows)
+    error_count = len(shared_errors) + sum(len(r['errors']) for r in rows)
     print(f'Audited {len(rows)} publication URLs; {error_count} errors '
           f'(scholar {counts["scholar"]}, source {counts["source"]}, convention {counts["convention"]}); '
           f'{counts["note"]} notes. Report: {report}')

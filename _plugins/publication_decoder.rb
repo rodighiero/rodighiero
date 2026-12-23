@@ -40,6 +40,8 @@ require 'cgi'
 
 module Jekyll
   module DecoderFilter
+    extend self # so the feed hook below can call title_with_edition too
+
     def title_with_edition(title, edition)
       edition = edition.to_s.strip
       edition.empty? ? title : "#{title} (#{edition})"
@@ -104,10 +106,8 @@ Liquid::Template.register_filter(Jekyll::DecoderFilter)
 Jekyll::Hooks.register :pages, :pre_render do |page|
   next unless page.url == '/feed.xml'
   page.site.collections['publications']&.docs&.each do |doc|
-    edition = doc.data['edition'].to_s.strip
-    next if edition.empty?
     doc.data['bare_title'] = doc.data['title']
-    doc.data['title'] = "#{doc.data['title']} (#{edition})"
+    doc.data['title'] = Jekyll::DecoderFilter.title_with_edition(doc.data['title'], doc.data['edition'])
   end
 end
 

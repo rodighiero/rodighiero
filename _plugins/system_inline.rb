@@ -11,12 +11,18 @@ require 'json'
 # templates. Each <style>, <script>, JSON-LD and speculation-rules block is captured and passed through one of these filters, so
 # the source keeps its comments and layout and the page ships neither. Usage:
 #   {% capture _css %}{% include styles-base.css %}{% endcapture %}{{ _css | strip_css_comments }}
+#
+# The two comment filters are memoised on their input: the publication pages inline the
+# same blocks, and running the JS lexer again on each was the slowest thing in the build.
 module Jekyll::InlineFilter
+  CACHE = {}
+
   # CSS comments do not nest, so the non-greedy match is the language's own rule. It
   # would misfire on a "/*" inside a string or an unquoted url(), which no stylesheet
   # here contains — keep it that way. Then indentation and the blank lines left behind.
   def strip_css_comments(css)
-    css.to_s.gsub(%r{/\*.*?\*/}m, '').lines.map(&:strip).reject(&:empty?).join("\n")
+    CACHE[[:css, css]] ||=
+      css.to_s.gsub(%r{/\*.*?\*/}m, '').lines.map(&:strip).reject(&:empty?).join("\n")
   end
 
   # JS needs a lexer rather than a regexp: "//" opens a comment in code but not in a
@@ -25,7 +31,7 @@ module Jekyll::InlineFilter
   # automatic semicolon insertion reads them (site-analytics.html relies on it); only
   # indentation, trailing space and blank lines go, and never inside a literal.
   def strip_js_comments(js)
-    Jekyll::InlineFilter.js_segments(js.to_s).map do |code, text|
+    CACHE[[:js, js]] ||= Jekyll::InlineFilter.js_segments(js.to_s).map do |code, text|
       code ? text.gsub(/[ \t]*\n\s*/, "\n") : text
     end.join.strip
   end
@@ -134,3 +140,6 @@ module Jekyll::InlineFilter
 end
 
 Liquid::Template.register_filter(Jekyll::InlineFilter)
+
+# Cleared per build, so a long-running `jekyll serve` does not keep every edited version.
+Jekyll::Hooks.register(:site, :pre_render) { Jekyll::InlineFilter::CACHE.clear }

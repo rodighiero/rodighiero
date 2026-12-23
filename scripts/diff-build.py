@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,10 +101,9 @@ def main() -> int:
     tree = tmp / "tree"
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), args.ref], cwd=ROOT, check=True)
     try:
-        print(f"Building {args.ref}…", file=sys.stderr)
-        build(tree, tmp / "before")
-        print("Building the working tree…", file=sys.stderr)
-        build(ROOT, tmp / "after")
+        print(f"Building {args.ref} and the working tree…", file=sys.stderr)
+        with ThreadPoolExecutor() as pool:
+            list(pool.map(build, (tree, ROOT), (tmp / "before", tmp / "after")))
         return compare(tmp / "before", tmp / "after", args.ignore_dates, args.context)
     finally:
         subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, check=False)

@@ -81,14 +81,7 @@ module Jekyll
           end
           seen[alias_path] = item.relative_path
 
-          target    = File.join(site.baseurl.to_s, item.url)   # relative: works locally and in production
-          canonical = "#{site.config['url']}#{target}"         # absolute: what search engines should keep
-          dir, name = split_path(alias_path)
-          if occupied.include?([dir, name])
-            raise Jekyll::Errors::FatalException, "publication_redirect: alias '#{alias_path}' would overwrite a real page"
-          end
-          occupied << [dir, name]
-          site.pages << RedirectPage.new(site, dir, name, target, canonical)
+          claim(site, occupied, alias_path, item.url)
         end
       end
 
@@ -98,18 +91,23 @@ module Jekyll
                uri.host.nil? && uri.scheme.nil? && real_paths.include?(uri.path)
           raise Jekyll::Errors::FatalException, "publication_redirect: invalid migration alias #{alias_path.inspect} -> #{destination.inspect}"
         end
-        dir, name = split_path(alias_path)
-        if seen.key?(alias_path) || occupied.include?([dir, name])
-          raise Jekyll::Errors::FatalException, "publication_redirect: migration alias '#{alias_path}' duplicates an existing page or alias"
-        end
-        occupied << [dir, name]
-        target = "#{site.baseurl}#{destination}"
-        canonical = "#{site.config['url']}#{site.baseurl}#{uri.path}"
-        site.pages << RedirectPage.new(site, dir, name, target, canonical)
+        claim(site, occupied, alias_path, destination)
       end
     end
 
     private
+
+    # Writes the stub, or aborts the build if its path is already a page or another alias.
+    def claim(site, occupied, alias_path, destination)
+      dir, name = split_path(alias_path)
+      if occupied.include?([dir, name])
+        raise Jekyll::Errors::FatalException, "publication_redirect: alias '#{alias_path}' duplicates an existing page or alias"
+      end
+      occupied << [dir, name]
+      target    = "#{site.baseurl}#{destination}"                        # relative: works locally and in production
+      canonical = "#{site.config['url']}#{target[/\A[^?#]*/]}"           # absolute: what search engines should keep
+      site.pages << RedirectPage.new(site, dir, name, target, canonical)
+    end
 
     # "/surprise-machines" -> ["/", "surprise-machines.html"]
     # "/old/path/"         -> ["/old/path", "index.html"]

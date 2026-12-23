@@ -22,7 +22,7 @@ canvas   — {w, h}; 564×564, the stage's own square (layout-network.js CANVAS_
 params   — {node_radius, mutual_k, strong_sim, fallback_sim}; layout-network.js's
            own constants, shipped so the page can draw and describe the graph
            without restating them
-nodes[]  — {slug, title, url, related[3]{slug, title, url, lang, sim}, x, y, tr?}
+nodes[]  — {slug, title, url, related[3]{slug, sim}, x, y, tr?}
 links[]  — {source, target, fb?}
 clusters[] — {id, label, terms, slugs, span, size, action,
               title, description, filter_label}; the ARRAY ORDER is the

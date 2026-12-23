@@ -22,7 +22,7 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
 
     # translation_of names another publication by slug, so the whole set has to
     # be known before any single document can be checked against it.
-    @slugs = docs.map { |doc| slug_for(doc) }
+    @slugs = docs.map(&:basename_without_ext)
 
     docs.each { |doc| validate_publication(doc) }
 
@@ -31,12 +31,8 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
 
   private
 
-  def slug_for(doc)
-    doc.data['slug'] || doc.basename
-  end
-
   def validate_publication(doc)
-    slug = slug_for(doc)
+    slug = doc.basename_without_ext
     data = doc.data
 
     # Check required fields (author can be replaced by editor)
@@ -95,7 +91,7 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
       if !issn.match?(/\A\d{4}-\d{3}[\dX]\z/)
         @warnings << "#{slug}: issn '#{issn}' doesn't match format XXXX-XXXX"
       else
-        expected = issn_check_digit(issn.delete('-'))
+        expected = mod_11_check_digit(issn.delete('-'))
         unless issn[-1].upcase == expected
           @warnings << "#{slug}: issn '#{issn}' fails its check digit (mod 11 expects #{expected}) — likely a transcription error"
         end
@@ -108,7 +104,7 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
       if !bare.match?(/\A(\d{13}|\d{9}[\dX])\z/)
         @warnings << "#{slug}: isbn '#{data['isbn']}' is neither a 13- nor a 10-digit ISBN"
       else
-        expected = bare.length == 13 ? isbn13_check_digit(bare) : isbn10_check_digit(bare)
+        expected = bare.length == 13 ? isbn13_check_digit(bare) : mod_11_check_digit(bare)
         unless bare[-1].upcase == expected
           @warnings << "#{slug}: isbn '#{data['isbn']}' fails its check digit (expects #{expected}) — likely a transcription error"
         end
@@ -128,17 +124,16 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
     end
   end
 
-  # ISSN: seven digits weighted 8..2, check digit = 11 - (sum mod 11), where
-  # 10 is written X and 11 is written 0.
-  def issn_check_digit(bare)
-    sum = bare[0, 7].chars.each_with_index.sum { |c, i| c.to_i * (8 - i) }
-    mod_11_digit(sum)
-  end
-
-  # ISBN-10: nine digits weighted 10..2, same mod-11 rule as the ISSN.
-  def isbn10_check_digit(bare)
-    sum = bare[0, 9].chars.each_with_index.sum { |c, i| c.to_i * (10 - i) }
-    mod_11_digit(sum)
+  # ISSN and ISBN-10: every digit but the last, weighted from the number's length down
+  # to 2; check digit = 11 - (sum mod 11), where 10 is written X and 11 is written 0.
+  def mod_11_check_digit(bare)
+    sum = bare[0..-2].chars.each_with_index.sum { |c, i| c.to_i * (bare.length - i) }
+    remainder = 11 - sum % 11
+    case remainder
+    when 11 then '0'
+    when 10 then 'X'
+    else remainder.to_s
+    end
   end
 
   # ISBN-13 (and every EAN-13): twelve digits weighted 1,3,1,3…, check digit
@@ -146,15 +141,6 @@ class Jekyll::FrontMatterValidator < Jekyll::Generator
   def isbn13_check_digit(bare)
     sum = bare[0, 12].chars.each_with_index.sum { |c, i| c.to_i * (i.even? ? 1 : 3) }
     ((10 - sum % 10) % 10).to_s
-  end
-
-  def mod_11_digit(sum)
-    remainder = 11 - sum % 11
-    case remainder
-    when 11 then '0'
-    when 10 then 'X'
-    else remainder.to_s
-    end
   end
 
   def report_issues

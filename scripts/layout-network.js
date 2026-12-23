@@ -26,6 +26,7 @@
 'use strict';
 
 const path = require('path');
+const { text } = require('stream/consumers');
 // d3 is a build-time dependency only — this script is the last thing that uses it,
 // for d3-force. The page itself draws the baked result with plain DOM calls, which is
 // why the library lives here beside its one consumer rather than in js/, where it
@@ -130,9 +131,11 @@ const MUTUAL_K = 2;
 // back door into the backbone: it relaxes both mutuality and the floor, but
 // only for a node that would otherwise be isolated.
 const FALLBACK_SIM = 0.60;
-// Pull toward the component anchor (see ANCHOR). Strong enough to keep the
-// unconnected nodes in the picture — under 'center' anchoring there is nothing
-// else holding them — and weak enough that a link can still win locally and
+// Pull toward the one gravity well every node shares: linked nodes cohere into
+// islands and unconnected ones fill the gaps. (Pinning components around a ring
+// instead scattered the singletons into a halo.) Strong enough to keep the
+// unconnected nodes in the picture — nothing else is holding them — and weak
+// enough that a link can still win locally and
 // draw its pair closer than the crowd. At 0.9 it won everywhere: the cloud was
 // pressed until collide jammed it (see NODE_SPACING), and lowering the collide
 // radius alone only traded the crystal for an evenly spread blob, since edge
@@ -145,13 +148,6 @@ const LAYOUT_TICKS = 1400;
 const LINK_DIST_BASE = 10;
 const LINK_DIST_SPAN = 38;
 const CHARGE_DISTANCE_MAX = 520;
-// Component-anchoring strategy: 'center' (all nodes share one gravity well) or
-// 'ring' (largest component centred, others pinned around it on a perimeter
-// ring). The mutual-kNN graph is many small components with no dominant hub, so
-// 'ring' scatters the singletons into a perimeter halo — 'center' lets clusters
-// settle as islands with unconnected nodes filling the gaps.
-const ANCHOR = 'center';
-
 // Canonical stage the layout is baked into — a square two grid columns wide,
 // which is exactly what `.stage` now measures: 2 × --card-w (270) + --card-gap
 // (24). Because the card width is the constant and the page is sized to its
@@ -175,21 +171,10 @@ const CANVAS_H = 564;
 // offset to the centring.
 const FIT_MARGIN = 40;
 
-function readStdin() {
-  return new Promise(function (resolve, reject) {
-    let buf = '';
-    process.stdin.setEncoding('utf8');
-    process.stdin.on('data', function (c) { buf += c; });
-    process.stdin.on('end', function () { resolve(buf); });
-    process.stdin.on('error', reject);
-  });
-}
-
 function main(input) {
   const data = JSON.parse(input);
-  const pubs = data.nodes;
   const sim = data.similarity;
-  const N = pubs.length;
+  const N = sim.length;
 
   // Translations: index → original index. They lay out as regular nodes but
   // their sole edge is a forced 1.00 link to their original, and they are never
@@ -244,7 +229,7 @@ function main(input) {
     if (isTrans[i]) { add(i, transOf[i], 1); continue; }
     topK[i].forEach(function (j) {
       if (sim[i][j] <= STRONG_SIM) return;      // similarity floor
-      if (topK[j] && topK[j].indexOf(i) !== -1)  // reciprocated?
+      if (topK[j].indexOf(i) !== -1)            // reciprocated?
         add(i, j, sim[i][j]);
     });
   }
@@ -261,18 +246,14 @@ function main(input) {
   links.forEach(function (l) { degree[l.source]++; degree[l.target]++; });
   for (let i = 0; i < N; i++) {
     if (isTrans[i] || degree[i] > 0) continue;
-    let best = -1, bestSim = -Infinity;
-    for (let j = 0; j < N; j++) {
-      if (i === j || isTrans[j]) continue;
-      if (sim[i][j] > bestSim) { bestSim = sim[i][j]; best = j; }
-    }
-    if (best !== -1 && bestSim > FALLBACK_SIM) {
+    const best = topK[i][0];
+    if (best !== undefined && sim[i][best] > FALLBACK_SIM) {
       add(i, best, sim[i][best], true);
       degree[i]++; degree[best]++;
     }
   }
 
-  // ── Component anchoring targets (uses link indices; run before forceLink) ──
+  // ── Connected components (uses link indices; run before forceLink) ──
   const adj = Array.from({ length: N }, function () { return []; });
   links.forEach(function (l) { adj[l.source].push(l.target); adj[l.target].push(l.source); });
   const comp = new Array(N).fill(-1);
@@ -290,31 +271,6 @@ function main(input) {
   }
   const groups = Array.from({ length: c }, function () { return []; });
   comp.forEach(function (cc, i) { groups[cc].push(i); });
-  groups.sort(function (a, b) { return b.length - a.length; });
-  const targets = new Array(N);
-  const cy0 = CANVAS_H * 0.45;
-  if (ANCHOR === 'center') {
-    // Single shared gravity well: every node is pulled to the same centre and
-    // charge/collide spread them into one balanced cloud. Linked nodes cohere
-    // via forceLink into islands; unconnected nodes fill the gaps rather than
-    // being exiled to a perimeter ring. Suits a many-small-components graph
-    // (mutual-kNN) where there is no single dominant hub.
-    for (let i = 0; i < N; i++) targets[i] = { x: CANVAS_W / 2, y: cy0 };
-  } else {
-    // Ring anchoring: the largest component sits at the centre, every other
-    // component is pinned around it on a ring. Suits one big hub + a few
-    // satellites; degrades to a scattered halo when components are many.
-    (groups[0] || []).forEach(function (i) { targets[i] = { x: CANVAS_W / 2, y: cy0 }; });
-    const numSatellites = Math.max(1, groups.length - 1);
-    const r = Math.min(CANVAS_W, CANVAS_H) * 0.25;
-    for (let k = 1; k < groups.length; k++) {
-      const angle = (k - 1) / numSatellites * 2 * Math.PI - Math.PI / 2;
-      const cx = CANVAS_W / 2 + Math.cos(angle) * r;
-      const cy = cy0 + Math.sin(angle) * r;
-      groups[k].forEach(function (i) { targets[i] = { x: cx, y: cy }; });
-    }
-  }
-
   // ── Node–edge incidences ──
   // Walk every (node, edge) pair where the node is not one of the edge's two
   // ends and lies closer to it than EDGE_CLEARANCE, calling `visit` with the
@@ -365,8 +321,7 @@ function main(input) {
 
   // Keeps islands apart (see COMPONENT_GAP): both nodes of a too-close pair from
   // different components give way equally.
-  const compSize = new Array(c).fill(0);
-  comp.forEach(function (cc) { compSize[cc]++; });
+  const compSize = groups.map(function (g) { return g.length; });
   function makeComponentGapForce(nodes) {
     return function forceComponentGap(alpha) {
       const k = COMPONENT_GAP_STRENGTH * alpha;
@@ -388,8 +343,7 @@ function main(input) {
 
   // Rigid spreading of whole components (see COMPONENT_SPREAD), on the fitted canvas.
   function spreadComponents(nodes) {
-    const members = Array.from({ length: c }, function () { return []; });
-    nodes.forEach(function (n) { members[comp[n.i]].push(n); });
+    const members = groups.map(function (g) { return g.map(function (i) { return nodes[i]; }); });
     for (let pass = 0; pass < COMPONENT_SPREAD_PASSES; pass++) {
       // The closest pair of dots between every two components that matter.
       const closest = new Map();
@@ -419,7 +373,6 @@ function main(input) {
       });
       if (!moved) break;
       members.forEach(function (ms, k) {
-        if (!ms.length) return;
         let sx = shift[k][0], sy = shift[k][1];
         // Keep the whole piece inside the margin box: clamp the shift, not the dots.
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -460,7 +413,7 @@ function main(input) {
 
   // ── One bake: scatter, settle, fit, clear ──
   // Everything above this point is a function of the input alone — the link
-  // rule, the components, the anchors — so it is computed once and shared. What
+  // rule, the components — so it is computed once and shared. What
   // follows depends on the random scatter and is therefore a sample, which is
   // what makes drawing several and keeping the cleanest (see LAYOUT_ATTEMPTS)
   // meaningful rather than superstitious.
@@ -468,7 +421,7 @@ function main(input) {
     /* The starting scatter, against the canonical canvas. It was drawn from a
        seeded LCG while the seed was an input worth reproducing; with nothing left
        to replay it, the platform's RNG is the same scatter with less apparatus. */
-    const nodes = pubs.map(function (p, i) {
+    const nodes = sim.map(function (_, i) {
       const n = { i: i };
       n.x = CANVAS_W / 2 + (Math.random() - 0.5) * Math.min(CANVAS_W, CANVAS_H) * 0.6;
       n.y = CANVAS_H / 2 + (Math.random() - 0.5) * Math.min(CANVAS_W, CANVAS_H) * 0.6;
@@ -487,8 +440,8 @@ function main(input) {
         .distance(function (d) { return LINK_DIST_BASE + (1 - d.value) * LINK_DIST_SPAN; })
         .strength(function (d) { return 0.5 + d.value * 0.5; }))
       .force('charge', d3.forceManyBody().strength(CHARGE_STRENGTH).distanceMax(CHARGE_DISTANCE_MAX))
-      .force('x', d3.forceX(function (d) { return targets[d.i].x; }).strength(GRAVITY))
-      .force('y', d3.forceY(function (d) { return targets[d.i].y; }).strength(GRAVITY))
+      .force('x', d3.forceX(CANVAS_W / 2).strength(GRAVITY))
+      .force('y', d3.forceY(CANVAS_H * 0.45).strength(GRAVITY))
       .force('collide', d3.forceCollide().radius(NODE_RADIUS + NODE_SPACING))
       .force('edgeClear', makeEdgeClearForce(nodes))
       .force('componentGap', makeComponentGapForce(nodes))
@@ -528,11 +481,9 @@ function main(input) {
     const clearAtSettle = edgeIncidences(nodes, null);
     let clearPasses = 0;
     for (; clearPasses < EDGE_CLEAR_PASSES; clearPasses++) {
-      let moved = 0;
-      edgeIncidences(nodes, function (n, a, b, ox, oy, short) {
+      const moved = edgeIncidences(nodes, function (n, a, b, ox, oy, short) {
         const step = short + EDGE_CLEAR_EPSILON;
         n.x += ox * step; n.y += oy * step;
-        moved++;
       });
       if (!moved) break;
       nodes.forEach(function (n) {
@@ -617,7 +568,7 @@ function main(input) {
   }));
 }
 
-readStdin().then(main).catch(function (err) {
+text(process.stdin).then(main).catch(function (err) {
   process.stderr.write(String(err && err.stack || err) + '\n');
   process.exit(1);
 });

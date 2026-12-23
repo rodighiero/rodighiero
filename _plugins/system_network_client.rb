@@ -17,22 +17,13 @@
 #   canvas, params
 #   clusters[] title, members (node indices) — the stage's cluster names
 #
-# What it drops, and why each is safe:
+# What it drops is the rest of clusters[]: label, terms, span, description… are card
+# text, rendered server-side; the view needs only a name and which nodes to put it
+# over, as indices into nodes[]. Fields no reader used at all have been taken out of
+# network.json itself, so nodes[] and links[] pass whole today; the lists below keep
+# a field added there for a build-time reader from reaching every visitor unasked.
 #
-#   clusters[] the rest  label, terms, span, description… are card text,
-#                       rendered server-side; the view needs only a name and
-#                       which nodes to put it over, as indices into nodes[]
-#   related[].title     the panel maps r.slug to a node index and reads the
-#   related[].url       title and url off `nodes`, so these are the same
-#   related[].lang      strings a second time — the bulk of the saving
-#
-# It used to drop three more — nodes[].i, nodes[].lang and links[].value — which
-# have since been taken out of network.json itself, since this was not the only
-# reader they were dead to. What is left to drop is only what a *build-time*
-# reader genuinely uses and the browser does not.
-#
-# `tr` and `fb` are omitted where false rather than written as false: the JS
-# reads both through !!, so absence and false are the same value to it.
+# `tr` and `fb` are absent rather than false: the JS reads both through !!.
 #
 # If the view ever needs another field, add it here — not by falling back to
 # inlining the whole file, which is the state this replaced.
@@ -60,17 +51,7 @@ class Jekyll::NetworkClientGenerator < Jekyll::Generator
   private
 
   def node_for(node)
-    out = {
-      'slug'  => node['slug'],
-      'title' => node['title'],
-      'url'   => node['url'],
-      'x'     => node['x'],
-      'y'     => node['y'],
-    }
-    out['tr'] = true if node['tr']
-    related = (node['related'] || []).map { |r| { 'slug' => r['slug'], 'sim' => r['sim'] } }
-    out['related'] = related unless related.empty?
-    out
+    node.slice('slug', 'title', 'url', 'x', 'y', 'tr', 'related')
   end
 
   def clusters_for(net)
@@ -82,8 +63,6 @@ class Jekyll::NetworkClientGenerator < Jekyll::Generator
   end
 
   def link_for(link)
-    out = { 'source' => link['source'], 'target' => link['target'] }
-    out['fb'] = true if link['fb']
-    out
+    link.slice('source', 'target', 'fb')
   end
 end
