@@ -132,8 +132,7 @@ offline it was ceremony over a one-time build, and D3 was a 93KB-gzipped depende
   `innerWidth` includes it; in the band between the two answers the view toggle would be
   hidden with the network still live — a reader stuck in a view with no way out.
 - **The 921 literal is written once**, as `{% assign _mobile_max = 921 %}`, and interpolated
-  into all three consumers (the pre-paint `<head>` script, the `@media` rule, the
-  `matchMedia` call).
+  into both consumers (the `@media` rule and the `matchMedia` call).
 - **The two script includes share one `<script>` tag.** A page opening in the network view
   calls `buildNetwork` from the boot `setView`, before a second tag would have run, and
   classic-script hoisting only reaches across one. Keep them Liquid-free so `node --check`

@@ -44,21 +44,6 @@ function syncPageWidth() {
   }
   return { avail: avail, cols: cols };
 }
-/* On the way into the network view: drop the widths, transforms and gap marks (the
-   details panel clones a card, which must not inherit them), but keep the container's
-   height — clearing it collapses the page on the way back, and the browser clamps
-   the scroll position. With the transforms gone there is nothing to travel from. */
-function clearMasonry() {
-  tiles.forEach(function(p) {
-    p.style.width = '';
-    p.style.transform = '';
-    p.removeAttribute('data-gap');
-    p.style.removeProperty('--gap-span');
-  });
-  lastCols = null;
-  placedY = [];
-  lastHeight = 0;
-}
 // The last pass's column count (null: nothing to travel from), each tile's y, and
 // the container height — remembered rather than parsed back out of the styles.
 var lastCols = null;
@@ -147,7 +132,6 @@ function layoutMasonry(synced) {
     // 0 is a real span, so the test is explicit.
     if (gaps[idx] === undefined) {
       p.removeAttribute('data-gap');
-      p.style.removeProperty('--gap-span');
     } else {
       p.setAttribute('data-gap', '');
       p.style.setProperty('--gap-span', gaps[idx]);
@@ -332,7 +316,10 @@ function setView(view, persist) {
   if (view === 'gallery') {
     layoutMasonry();
   } else if (view === 'network') {
-    clearMasonry();
+    // Nothing to travel from on the way back. The tiles and the container's height stay
+    // as they are: clearing the height collapses the page, and the browser would clamp
+    // the scroll position.
+    lastCols = null;
     // The stage sits on the gallery's columns, so write the width first; the graph's
     // ResizeObserver refits it as the stage appears.
     syncPageWidth();
@@ -357,9 +344,12 @@ function updateViewButtonLabels() {
 /* The CSS boundary, asked as the same media query: innerWidth would count the
    scrollbar, and in between the toggle could be hidden with the network still live. */
 var mobileQuery = window.matchMedia('(max-width: {{ _mobile_max }}px)');
-function applyResponsiveView() {
-  var view = mobileQuery.matches ? 'gallery'
+function responsiveView() {
+  return mobileQuery.matches ? 'gallery'
     : document.documentElement.dataset.preferredView || 'gallery';
+}
+function applyResponsiveView() {
+  var view = responsiveView();
   if (document.body.dataset.view !== view) setView(view, false);
 }
 // Clears the search and any type/cluster filter, travelling like any filter change.
@@ -387,7 +377,7 @@ viewButtons.forEach(function(b) {
 // Keep the static gallery until initialization actually runs. A failed network boot
 // must also leave the publication links reachable in that fallback grid.
 try {
-  setView(document.documentElement.dataset.initialView || 'gallery', false);
+  setView(responsiveView(), false);
 } catch (e) {
   document.body.dataset.view = 'gallery';
   throw e;
@@ -424,10 +414,6 @@ function setBioVisible(visible, persist, animate) {
     bioShell.style.height = (visible ? 0 : full) + 'px';
     void bioShell.offsetHeight;
     bioShell.style.height = (visible ? full : 0) + 'px';
-  } else {
-    bioShell.style.height = '';
-    bioShell.style.overflow = '';
-    if (!visible) hideBio();
   }
   document.documentElement.dataset.bioVisible = visible ? '1' : '0';
   bioToggle.setAttribute('aria-expanded', visible ? 'true' : 'false');
@@ -442,6 +428,8 @@ function setBioVisible(visible, persist, animate) {
     transitionsSettled(bioShell, false).then(function() {
       if (run === bioRun) releaseBioHeight();
     });
+  } else {
+    releaseBioHeight();
   }
 }
 // Sync the button and hidden state to what <head> restored.
@@ -482,38 +470,31 @@ function applySearch() {
   var tokens = query ? normalize(query).split(/\s+/).filter(Boolean) : [];
   // The word "cluster(s)" alone is a filter of its own: the research-cluster tiles,
   // and no publication. The graph has no tiles, so it stays whole.
-  if (tokens.length === 1 && CLUSTER_WORDS.indexOf(tokens[0]) !== -1) {
-    var shown = 0;
-    publications.forEach(function(p) { p.style.display = 'none'; });
-    specialCards.forEach(function(c) {
-      var isCluster = c.classList.contains('filter');
-      c.style.display = isCluster ? '' : 'none';
-      if (isCluster) shown++;
-    });
-    matchedSlugs = null;
-    if (networkApi && document.body.dataset.view === 'network') networkApi.filter(null);
-    noResults.hidden = true;
-    filterCount.textContent = 'Showing ' + shown + ' research clusters';
-    updateViewButtonLabels();
-    return;
-  }
+  var clustersOnly = tokens.length === 1 && CLUSTER_WORDS.indexOf(tokens[0]) !== -1;
   var filterActive = tokens.length > 0 || structured;
   var matched = new Set();
   publications.forEach(function(p) {
     var slug = p.dataset.slug;
-    var match = tokens.every(function(t) { return p._haystack.indexOf(t) !== -1; })
+    var match = !clustersOnly
+      && tokens.every(function(t) { return p._haystack.indexOf(t) !== -1; })
       && (activeType === null || p.dataset.type === activeType)
       && (activeCluster === null || activeCluster.slugs.has(slug));
     p.style.display = match ? '' : 'none';
     if (match) matched.add(slug);
   });
-  // Special cards are chrome, not results.
-  specialCards.forEach(function(c) { c.style.display = filterActive ? 'none' : ''; });
-  matchedSlugs = filterActive ? matched : null;
+  // Special cards are chrome, not results, unless the clusters were asked for.
+  var shownSpecial = 0;
+  specialCards.forEach(function(c) {
+    var show = clustersOnly ? c.classList.contains('filter') : !filterActive;
+    c.style.display = show ? '' : 'none';
+    if (show) shownSpecial++;
+  });
+  matchedSlugs = filterActive && !clustersOnly ? matched : null;
   // Only while the graph shows; setView applies matchedSlugs on the way in.
   if (networkApi && document.body.dataset.view === 'network') networkApi.filter(matchedSlugs);
-  noResults.hidden = matched.size !== 0;
-  updateCount(matched.size);
+  noResults.hidden = clustersOnly || matched.size !== 0;
+  if (clustersOnly) filterCount.textContent = 'Showing ' + shownSpecial + ' research clusters';
+  else updateCount(matched.size);
   updateViewButtonLabels();
 }
 

@@ -117,8 +117,8 @@ view with no visible way out.
 
 The number is written **once**, as the Liquid `{% assign _mobile_max = 921 %}` at the top of
 `home.html` (it is `gridWidth(3) + PAGE_PAD - 1`, so it moves whenever `--page-gutter` does),
-and interpolated into all three places that ask for it — the pre-paint script in `<head>`,
-the `@media` rule, the `matchMedia` call. Three literals that must agree, from one source.
+and interpolated into both places that ask for it — the `@media` rule and the `matchMedia`
+call. Two literals that must agree, from one source.
 
 ## The pack, and the one tile it treats differently
 

@@ -83,7 +83,7 @@ function buildNetwork() {
   }
   // Each cluster's name sits at its members' barycentre.
   var clusters = (data.clusters || []).map(function(c) {
-    return { title: c.title, lines: splitTitle(c.title), members: c.members.map(function(i) { return nodes[i]; }) };
+    return { lines: splitTitle(c.title), members: c.members.map(function(i) { return nodes[i]; }) };
   });
   var clusterEls = [];
 
@@ -118,7 +118,7 @@ function buildNetwork() {
      more, so it cannot be read as the neighbour's. Distance from the cluster's centre
      breaks the rest, so a name settles into a bay of its own cluster rather than out
      at a tip. Off the stage is ruled out. Prototyped offline against the baked layout
-     at desktop size, where all eleven names land clear of every dot and edge. */
+     at desktop size, where every name lands clear of every dot and edge. */
   var CLUSTER_GAP = 4;      // px between a dot's marker and the name's halo
   var CLUSTER_MARGIN = 8;   // px of air a name would like around it
   var NAME_MARGIN = 24;     // px a name would like between itself and another name
@@ -175,18 +175,17 @@ function buildNetwork() {
       });
       // Every dot of the cluster, plus the middle of each side of its bounding box,
       // which offers the centred slot above, below or beside the cluster as a whole.
-      var anchors = c.members.map(function(n) { return { x: n.x, y: n.y }; }).concat([
-        { x: (x0 + x1) / 2, y: y0, side: 'top' }, { x: (x0 + x1) / 2, y: y1, side: 'bottom' },
-        { x: x0, y: (y0 + y1) / 2, side: 'left' }, { x: x1, y: (y0 + y1) / 2, side: 'right' }
+      // `dir` is the way out from that side; a dot has none and is tried all round.
+      var anchors = c.members.concat([
+        { x: (x0 + x1) / 2, y: y0, dir: [0, -1] }, { x: (x0 + x1) / 2, y: y1, dir: [0, 1] },
+        { x: x0, y: (y0 + y1) / 2, dir: [-1, 0] }, { x: x1, y: (y0 + y1) / 2, dir: [1, 0] }
       ]);
       var best = null;
       anchors.forEach(function(n) {
         [0, 4, 8, 12].forEach(function(extra) {
           var r = NODE_RADIUS + CLUSTER_GAP + extra, dg = r * 0.7;
-          var offsets = n.side === 'top' ? [[0, -(r + halfH)]]
-            : n.side === 'bottom' ? [[0, r + halfH]]
-            : n.side === 'left' ? [[-(r + half), 0]]
-            : n.side === 'right' ? [[r + half, 0]]
+          var offsets = n.dir
+            ? [[n.dir[0] * (r + half), n.dir[1] * (r + halfH)]]
             : [
               [0, -(r + halfH)], [slide, -(r + halfH)], [-slide, -(r + halfH)],
               [0, r + halfH], [slide, r + halfH], [-slide, r + halfH],
@@ -198,7 +197,10 @@ function buildNetwork() {
             var x = n.x + o[0], y = n.y + o[1];
             var box = { x0: x - half - 2, x1: x + half + 2, y0: y - halfH - 2, y1: y + halfH + 2 };
             if (box.x0 < 0 || box.x1 > dim.w || box.y0 < 0 || box.y1 > dim.h) return;
+            // Every term only adds, so a slot is dropped as soon as it cannot win; that
+            // skips most of the edge tests, the bulk of the work.
             var cost = Math.hypot(x - cx, y - cy) / 20;
+            if (best && cost >= best.cost) return;
             var own = Infinity, other = Infinity;
             nodes.forEach(function(m) {
               var d = pointToBox(m.x, m.y, box) - NODE_RADIUS;
@@ -214,6 +216,7 @@ function buildNetwork() {
               if (!gx && !gy) cost += 50;
               else if (g < NAME_MARGIN) cost += NAME_MARGIN - g;
             });
+            if (best && cost >= best.cost) return;
             links.forEach(function(l) {
               var d = segmentToBox(l.source, l.target, box);
               if (d === 0) cost += 6;
@@ -229,11 +232,7 @@ function buildNetwork() {
         best.box = { x0: best.x - half, x1: best.x + half, y0: cy - halfH, y1: cy + halfH };
       }
       placed.push(best.box);
-      var t = clusterEls[k];
-      t.setAttribute('x', best.x);
-      t.setAttribute('y', best.y);
-      // A tspan's own x would otherwise keep each line at the old position.
-      for (var s = t.firstChild; s; s = s.nextSibling) s.setAttribute('x', best.x);
+      clusterEls[k].setAttribute('transform', 'translate(' + best.x + ',' + best.y + ')');
     });
   }
 
@@ -273,15 +272,14 @@ function buildNetwork() {
       e.stopPropagation();
       select(n);
     });
-    // Keyboard parity: focus is hover, Enter/Space is click.
+    // Keyboard parity: focus is hover, Enter/Space is click. Escape reaches the
+    // document's own handler (scripts-gallery.js), which clears the selection.
     g.addEventListener('focus', function() { setNodeHover(n.i, true); });
     g.addEventListener('blur', function() { setNodeHover(n.i, false); });
     g.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         select(n);
-      } else if (e.key === 'Escape') {
-        clearSelection();
       }
     });
   }
@@ -312,7 +310,7 @@ function buildNetwork() {
       // Two lines, centred on the barycentre: the first at -0.6em, the next 1.2em
       // below it (--lh-tight).
       c.lines.forEach(function(line, j) {
-        var span = t.appendChild(svgEl('tspan', { dy: j ? '1.2em' : (-(c.lines.length - 1) * 0.6) + 'em' }));
+        var span = t.appendChild(svgEl('tspan', { x: 0, dy: j ? '1.2em' : (-(c.lines.length - 1) * 0.6) + 'em' }));
         span.textContent = line;
       });
       clusterEls.push(clusterLayer.appendChild(t));

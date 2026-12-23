@@ -23,12 +23,11 @@ chicago_names filter (publication_credits.rb). {%- endcomment -%}
 {%- assign _translators = _item.translator | chicago_names -%}
 {%- assign _interviewers = _item.interviewer | chicago_names -%}
 {%- assign _t = _item.type -%}
-{%- comment -%} Without a `container` (publication_types.yml) the venue is the press and
-stands in for a missing publisher; with one, it names what the work sits inside. Only the
-reference grammar below knows type names, since Chicago's shapes are not in the
-taxonomy. {%- endcomment -%}
-{%- assign _container = site.data.publication_types[_t].container -%}
-{%- if _container -%}{%- assign _pub = _item.publisher -%}{%- else -%}{%- assign _pub = _item.publisher | default: _item.venue -%}{%- endif -%}
+{%- assign _pub = _item | press -%}
+{%- comment -%} A work issued on its own sets its title in italics; any other sits inside a
+venue, which takes the italics instead. Type names are spelled out here because Chicago's
+shapes are not in the taxonomy (publication_types.yml). {%- endcomment -%}
+{%- if _t == 'book' or _t == 'map' -%}{%- assign _own = true -%}{%- else -%}{%- assign _own = false -%}{%- endif -%}
 {%- comment -%} Drop the title-final period when the title already ends in ? or !. {%- endcomment -%}
 {%- assign _cite_title = _item.title -%}
 {%- assign _tlast = _cite_title | slice: -1, 1 -%}
@@ -50,11 +49,11 @@ names included; the copied plain text is left as it was. {%- endcomment -%}
   {%- if _place -%}{%- assign _place = _place | escape_once -%}{%- endif -%}
   {%- assign _edition = _edition | escape_once -%}
   {%- capture _cite_title -%}
-    <a href="{{ _item.url | escape }}" lang="{{ _item.lang | escape }}">{% if _t == 'book' or _t == 'map' %}<i>{{ _cite_title | escape_once }}</i>{% else %}{{ _cite_title | escape_once }}{% endif %}</a>
+    <a href="{{ _item.url | escape }}" lang="{{ _item.lang | escape }}">{% if _own %}<i>{{ _cite_title | escape_once }}</i>{% else %}{{ _cite_title | escape_once }}{% endif %}</a>
   {%- endcapture -%}
-  {%- if _t == 'journal' or _t == 'magazine' or _t == 'chapter' or _t == 'conference' or _t == 'interview' -%}
+  {%- unless _own -%}
     {%- capture _cite_venue -%}<i>{{ _cite_venue | escape_once }}</i>{%- endcapture -%}
-  {%- endif -%}
+  {%- endunless -%}
 {%- endif -%}
 {%- comment -%} Give the author block exactly one terminal period, even when a name already ends in one (e.g. an author string ending in "metaLAB."). {%- endcomment -%}
 {%- assign _authblock = _authors | append: _roleword -%}
@@ -63,11 +62,9 @@ names included; the copied plain text is left as it was. {%- endcomment -%}
 {%- assign _doi_id = _item.doi | doi_id -%}
 {%- capture _ref -%}
 {{ _authblock }} {{ _item.year }}.
-{%- if _t == 'book' or _t == 'map' %} {{ _cite_title }}{{ _dot }}{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %}{% if _place %} {{ _place }}:{% endif %} {{ _pub }}.
-{%- elsif _t == 'journal' or _t == 'magazine' %} “{{ _cite_title }}{{ _dot }}”{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %} {{ _cite_venue }}{% if _item.volume %} {{ _item.volume }}{% endif %}{% if _item.issue %} ({{ _item.issue }}){% endif %}{% if _item.pages %}: {{ _item.pages }}{% endif %}.
+{%- if _own %} {{ _cite_title }}{{ _dot }}{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %}{% if _place %} {{ _place }}:{% endif %} {{ _pub }}.
 {%- elsif _t == 'chapter' or _t == 'conference' %} “{{ _cite_title }}{{ _dot }}”{% if _edition != '' %} {{ _edition }}.{% endif %} In {{ _cite_venue }}{% if _item.editor and _item.author %}, edited by {{ _editors }}{% endif %}{% if _item.translator %}, translated by {{ _translators }}{% endif %}{% if _item.pages %}, {{ _item.pages }}{% endif %}.{% if _place %} {{ _place }}:{% endif %}{% if _pub %} {{ _pub }}.{% endif %}
-{%- elsif _t == 'interview' %} “{{ _cite_title }}{{ _dot }}”{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.interviewer %} Interview by {{ _interviewers }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %} {{ _cite_venue }}.
-{%- else %} “{{ _cite_title }}{{ _dot }}”{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %} {{ _cite_venue }}.
+{%- else %} “{{ _cite_title }}{{ _dot }}”{% if _edition != '' %} {{ _edition }}.{% endif %}{% if _item.interviewer %} Interview by {{ _interviewers }}.{% endif %}{% if _item.translator %} Translated by {{ _translators }}.{% endif %} {{ _cite_venue }}{% if _item.volume %} {{ _item.volume }}{% endif %}{% if _item.issue %} ({{ _item.issue }}){% endif %}{% if _item.pages %}: {{ _item.pages }}{% endif %}.
 {%- endif -%}
 {%- if _item.doi %} {% if _doi_id %}https://doi.org/{{ _doi_id }}{% else %}{{ _item.doi }}{% endif %}.{% endif -%}
 {%- endcapture -%}

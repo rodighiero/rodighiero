@@ -2,8 +2,7 @@
 {% assign _page_title = "Dario Rodighiero — Science and Technology Studies" %}
 {% assign _portrait = '/images/Dario-Rodighiero.webp' %}
 {% assign _portrait_dims = _portrait | image_size %}
-{%- comment -%} The mobile boundary, read by the pre-paint script, the CSS and the masonry
-script, which must agree. It is the gallery's own: gridWidth(3) + PAGE_PAD - 1, the last
+{%- comment -%} The mobile boundary, read by the CSS and the masonry script, which must agree. It is the gallery's own: gridWidth(3) + PAGE_PAD - 1, the last
 width that still shows 3 columns. {%- endcomment -%}
 {% assign _mobile_max = 921 %}
 <!DOCTYPE html>
@@ -11,7 +10,7 @@ width that still shows 3 columns. {%- endcomment -%}
 <head>
   <meta charset="utf-8">
   {% include site-head.html %}
-  <script>!function(){var v=null;try{v=new URLSearchParams(location.search).get('view')}catch(e){}if(v!=='gallery'&&v!=='network'){v=null;try{v=localStorage.getItem('publicationView')}catch(e){}}var ok={gallery:1,network:1};var pref=ok[v]?v:'gallery';document.documentElement.dataset.preferredView=pref;document.documentElement.dataset.initialView=matchMedia('(max-width: {{ _mobile_max }}px)').matches?'gallery':pref;var b=null;try{b=localStorage.getItem('bioVisible')}catch(e){}document.documentElement.dataset.bioVisible=(b==='0'?'0':'1')}()</script>
+  <script>!function(){var v=null;try{v=new URLSearchParams(location.search).get('view')}catch(e){}if(v!=='gallery'&&v!=='network'){v=null;try{v=localStorage.getItem('publicationView')}catch(e){}}var ok={gallery:1,network:1};var pref=ok[v]?v:'gallery';document.documentElement.dataset.preferredView=pref;var b=null;try{b=localStorage.getItem('bioVisible')}catch(e){}document.documentElement.dataset.bioVisible=(b==='0'?'0':'1')}()</script>
   <title>{{ _page_title }}</title>
   <meta name="description" content="{{ _meta_desc }}">
   <meta name="author" content="Dario Rodighiero">

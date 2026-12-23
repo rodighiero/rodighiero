@@ -91,10 +91,9 @@ body[data-view="network"] #network-view {
   /* Keyboard focus reuses the hover ring. */
   .node:focus { outline: none; }
   :is(.node.hover, .node:focus-visible) .ring { opacity: 1; }
-  .labels text {
+  /* Both text layers are centred on their point, over a halo in the page's colour. */
+  :is(.labels, .clusters) text {
     font-family: var(--font);
-    font-size: var(--text-xs);
-    fill: var(--fg);
     pointer-events: none;
     text-anchor: middle;
     paint-order: stroke;
@@ -102,22 +101,16 @@ body[data-view="network"] #network-view {
     stroke-width: 5px;
     stroke-linejoin: round;
   }
+  .labels text { font-size: var(--text-xs); fill: var(--fg); }
   /* Cluster names: the caps eyebrow of the lede, centred on each cluster. */
   .clusters text {
-    font-family: var(--font);
     font-size: var(--text-xxs);
     text-transform: uppercase;
     /* Wider than --tracking-caps: tracked caps are painted glyph by glyph, so each
        glyph's 2.5px halo reaches the next one unless the gap clears it. */
     letter-spacing: 0.25em;
     fill: var(--muted);
-    pointer-events: none;
-    text-anchor: middle;
     dominant-baseline: central;
-    paint-order: stroke;
-    stroke: var(--bg);
-    stroke-width: 5px;
-    stroke-linejoin: round;
   }
   .clusters text:is(.dimmed, .filtered-out) { opacity: 0.35; }
   /* Dashed to its original; a fallback (unreciprocated rescue edge) faint. */

@@ -23,7 +23,7 @@ it.** Everything here is one of three shapes:
 
 | Shape | Registered how | Examples |
 |---|---|---|
-| A **Liquid filter** | `Liquid::Template.register_filter` | `image_size`, `strip_css_comments`, `strip_js_comments`, `minify_json`, `autolink_urls`, `ordered_references`, `decode_numeric_entities`, `snippet`, `doi_id`, `page_range`, `credit_short`, `chicago_names` |
+| A **Liquid filter** | `Liquid::Template.register_filter` | `image_size`, `strip_css_comments`, `strip_js_comments`, `minify_json`, `autolink_urls`, `ordered_references`, `decode_numeric_entities`, `snippet`, `doi_id`, `page_range`, `credit_short`, `chicago_names`, `press` |
 | A **field on a document** | a generator or `post_read` hook writing `doc.data[…]` | `commit_date`, `figures`, `prev_pub`/`next_pub`, `translation_set`, `publication_cluster`, `date` |
 | A **site-wide datum** | writing `site.data[…]` | `ordered_publications`, `readme_content`, `commit_date` |
 
@@ -56,7 +56,7 @@ written down.
 | `publication_body.rb` | `\| autolink_urls`, `\| ordered_references` | `publication.html` |
 | `publication_decoder.rb` | `\| decode_numeric_entities`, `\| snippet`, `\| doi_id`, `\| page_range` | `publication.html`, `publication-cite.html`, `figure-image.html` |
 | `publication_order.rb` | `site.data.ordered_publications`; `prev_pub` / `next_pub`; `page.date` | `home.html`; `publication-nav.html`; the jekyll-feed gem |
-| `publication_credits.rb` | `\| credit_short`, `\| chicago_names` | `credit-short.html`, `publication-cite.html` |
+| `publication_credits.rb` | `\| credit_short`, `\| chicago_names`, `\| press` | `credit-short.html`, `publication-cite.html`, `publication.html` |
 | `publication_relations.rb` | `translation_set` / `translated_by`, `publication_cluster` | `publication.html` |
 | `publication_figures.rb` | `figures` | `sitemap.xml` |
 | `system_commit_date.rb` | `commit_date` (per doc **and** `site.data`) | `sitemap.xml`, `publication.html` |

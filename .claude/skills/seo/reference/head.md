@@ -145,7 +145,7 @@ journalArticle rather than magazineArticle. The venue is worth more than the typ
 `DCTERMS.isPartOf` pointing at the site.
 
 `citation_publisher`, `DC.publisher` and the JSON-LD `publisher` share one value,
-`_publisher`, by the rule `publication-cite.html` uses: for a type with no `container`
+`_publisher`, from the `press` filter `publication-cite.html` also uses: for a type with no `container`
 (book, map, interview) `venue` *is* the press, so it is the fallback; for a contained type
 only a real `publisher` field counts. With neither, all three are omitted. There is no
 fallback to the site owner: Zotero takes `DC.publisher` as a book's press, so “Dario

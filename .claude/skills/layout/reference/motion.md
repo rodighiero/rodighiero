@@ -64,8 +64,8 @@ after applying the search; there is no separate URL timer to outlive a filter re
 
 The grid re-packs and every tile gets a new slot, so `layoutMasonry()` arms the identical
 class and curve when the count it lays out into differs from `lastCols` (the count of the
-previous pass; `null` before the first layout and after `clearMasonry()`, since a tile with no
-transform has nowhere to travel from). Nothing enters or leaves, so there is no fade beside it.
+previous pass; `null` before the first layout and on the way into the network view, since a
+gallery that was off screen has nowhere to travel from). Nothing enters or leaves, so there is no fade beside it.
 
 **The one-column boundary is excluded on both sides** (`cols > 1 && lastCols > 1`). From two
 columns up a card is always `--card-w`, so the tiles that travel are the same tiles at the

@@ -1,5 +1,7 @@
 # | credit_short — read by credit-short.html (homepage publication and event cards).
 # | chicago_names — read by publication-cite.html (the Chicago reference).
+# | press — read by publication-cite.html and publication.html (citation_publisher,
+#   DC.publisher and the JSON-LD publisher).
 #
 # The short credit voice, written from Dario's point of view with his own name
 # stripped: "with X and Y". It replaced two includes' worth of Liquid, which had to
@@ -22,6 +24,11 @@
 # Dario, and X"). Otherwise it is a secondary role — editors, translators,
 # interviewers — in normal order, with the serial comma from three names up, so a
 # pair joins on a bare " and ". An absent field gives an empty string.
+#
+# press names who issued a work. For a type with no `container`
+# (publication_types.yml) the venue is the press, so it stands in for a missing
+# publisher; with one, the venue is what the work sits inside, and only a real
+# publisher field counts. nil when neither applies.
 module Jekyll
   module CreditFilter
     ME = 'Rodighiero'
@@ -61,6 +68,14 @@ module Jekyll
       return names.join(' and ') if names.size < 2 || (names.size == 2 && !lead)
 
       "#{names[0..-2].join(', ')}, and #{names[-1]}"
+    end
+
+    def press(item)
+      publisher = item['publisher']
+      type = @context.registers[:site].data['publication_types'][item['type']]
+      return publisher if type['container'] || !publisher.to_s.empty?
+
+      item['venue']
     end
 
     private

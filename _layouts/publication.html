@@ -12,7 +12,7 @@
   it cut to a sentence or word by `snippet` (publication_decoder.rb). `decode_entities`
   makes it plain text: strip_html leaves kramdown's `&amp;` behind, which jsonify would
   ship literally into JSON-LD. {%- endcomment -%}
-  {% assign _abstract = page.content | split: '<!--more-->' | first | strip_html | decode_entities | normalize_whitespace | strip %}
+  {% assign _abstract = page.content | split: '<!--more-->' | first | strip_html | decode_entities | normalize_whitespace %}
   {% assign _excerpt = page.description | default: _abstract | strip_html | normalize_whitespace | snippet %}
   {% assign _excerpt_attr = _excerpt | escape_once %}
   <meta charset="utf-8">
@@ -37,15 +37,14 @@
   {% for _t in _alt_pages %}<meta property="og:locale:alternate" content="{{ site.data.languages[_t.lang].locale }}">
   {% endfor %}
   {%- comment -%} `thumb` is required and supplies both social cards. {%- endcomment -%}
-  {% assign _social_img = page.thumb %}
-  {% assign _social_src = _social_img | prepend: '/images/' %}
+  {% assign _social_src = page.thumb | prepend: '/images/' %}
   {% include site-image.html src=_social_src alt=_display_title %}
   {%- comment -%} No article:published_time: a bare year would become an invented
   1 January. og:updated_time mirrors article:modified_time in Open Graph's vocabulary. {%- endcomment -%}
   <meta property="article:modified_time" content="{{ page.commit_date }}">
   <meta property="og:updated_time" content="{{ page.commit_date }}">
-  {% if page.author %}{% assign _oa = page.author | split: ' and ' %}{% for _a in _oa %}<meta property="article:author" content="{{ _a | strip | escape }}">
-  {% endfor %}{% endif %}
+  {% assign _authors_list = page.author | split: ' and ' %}{% for _a in _authors_list %}<meta property="article:author" content="{{ _a | strip | escape }}">
+  {% endfor %}
   <meta name="twitter:title" content="{{ _display_title_attr }}">
   <meta name="twitter:description" content="{{ _excerpt_attr }}">
   {%- comment -%} HighWire Press / Google Scholar citation tags {%- endcomment %}
@@ -61,7 +60,6 @@
   The general HTML author tag can still name the page's primary creators. {%- endcomment -%}
   {% assign _creators_raw = page.author | default: page.editor %}
   {% assign _creators_list = _creators_raw | split: ' and ' %}
-  {% assign _authors_list = page.author | split: ' and ' %}
   <meta name="author" content="{{ _creators_list | join: ', ' | escape }}">
   {% for _ca in _authors_list %}
   <meta name="citation_author" content="{{ _ca | strip | escape }}">
@@ -76,10 +74,9 @@
   {%- comment -%} Scholar wants literal page numbers: "301–9" expands to 309. {%- endcomment -%}
   {% if page.pages %}{% assign _pp = page.pages | page_range %}<meta name="citation_firstpage" content="{{ _pp[0] }}">
   {% if _pp[1] %}<meta name="citation_lastpage" content="{{ _pp[1] }}">{% endif %}{% endif %}
-  {%- comment -%} The press, by the same rule as the citation and the JSON-LD: with no
-  container, venue names the press itself; with one, only a real publisher field does.
+  {%- comment -%} The press (publication_credits.rb), shared by the citation and the JSON-LD.
   Never a fallback to the site owner — Zotero takes DC.publisher as a book's press. {%- endcomment -%}
-  {% if _ptype.container %}{% assign _publisher = page.publisher %}{% else %}{% assign _publisher = page.publisher | default: page.venue %}{% endif %}
+  {% assign _publisher = page | press %}
   {% if _publisher %}<meta name="citation_publisher" content="{{ _publisher | escape }}">{% endif %}
   {% if page.issn %}<meta name="citation_issn" content="{{ page.issn }}">{% endif %}
   {% if page.isbn %}<meta name="citation_isbn" content="{{ page.isbn }}">{% endif %}
@@ -142,7 +139,7 @@
     {% if page.pages %}"pagination": {{ page.pages | jsonify }},{% endif %}
     {% if page.translation_of and _set.size > 0 %}{% assign _source = _set[0] %}{% assign _st = site.data.publication_types[_source.type].schema %}"translationOfWork": { "@type": "{{ _st }}", "@id": "{{ site.url }}{{ _source.url }}", "name": {{ _source.title | jsonify }}, "inLanguage": "{{ _source.lang }}" },{% endif %}
     {% if page.translated_by.size > 0 %}"workTranslation": [{% for _t in page.translated_by %}{% assign _tt = site.data.publication_types[_t.type].schema %}{ "@type": "{{ _tt }}", "@id": "{{ site.url }}{{ _t.url }}", "name": {{ _t.title | jsonify }}, "inLanguage": "{{ _t.lang }}" }{% unless forloop.last %}, {% endunless %}{% endfor %}],{% endif %}
-    "image": "{{ site.url }}/images/{{ _social_img }}",
+    "image": "{{ site.url }}{{ _social_src }}",
     {%- comment -%} Two nodes need two @ids: the work keeps the bare URL, the page takes
     #webpage and ties back to the site node. {%- endcomment -%}
     "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ _url }}#webpage", "url": "{{ _url }}", "isPartOf": { "@id": "{{ site.url }}/#website" } },

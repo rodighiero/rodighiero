@@ -10,15 +10,9 @@ function printWhenImagesReady() {
   if (imgs.length === 0) return false;
   pendingPrint = Promise.all(imgs.map(function(img) {
     return new Promise(function(resolve) {
-      function done() {
-        clearTimeout(timer);
-        img.removeEventListener('load', done);
-        img.removeEventListener('error', done);
-        resolve();
-      }
-      img.addEventListener('load', done);
-      img.addEventListener('error', done);
-      var timer = setTimeout(done, 5000);
+      img.addEventListener('load', resolve, { once: true });
+      img.addEventListener('error', resolve, { once: true });
+      setTimeout(resolve, 5000);
     });
   })).then(function() { pendingPrint = null; window.print(); });
   // Register listeners first, including for images already in the browser's cache.

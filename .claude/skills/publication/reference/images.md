@@ -61,7 +61,7 @@ A path under `images/`, always inside the publication's own folder: a body figur
 `<slug>/cover.webp` when it should not.
 
 It is the source for the generated homepage card **and** the OG/Twitter/JSON-LD social image
-(`_social_img = thumb`), so the shared preview always matches the card.
+(`_social_src`, built from `thumb`), so the shared preview always matches the card.
 
 There is **no on-page hero**: every publication's on-page imagery comes from body figures
 (`{% include figure-single.html %}`). Entries whose "content" is really a single image — a

@@ -2,13 +2,12 @@
 body { max-width: 660px; }
 h1 { font-size: var(--text-xxl); font-weight: 500; margin: 0.6rem 0; }
 .authors { margin-bottom: 0.6rem; }
-.doi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-xs); line-height: var(--lh-loose); margin-bottom: 2rem; }
+.doi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 2rem; }
 /* Pill-button chrome, worn beside the behavioural hooks (.cite-btn) so JS selectors
    stay decoupled from style. */
-.pill-btn { display: inline-flex; background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 0 0.55rem; font: inherit; font-size: var(--text-xs); cursor: pointer; border-radius: 2px; line-height: var(--lh-normal); }
+.pill-btn { display: inline-flex; background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 0.3rem 0.55rem; font: inherit; font-size: var(--text-xs); cursor: pointer; border-radius: 2px; line-height: var(--lh-normal); }
 .pill-btn:hover { color: var(--fg); border-color: var(--border-hover); }
 .pill-btn.copied { color: var(--fg); border-color: var(--fg); }
-.doi .pill-btn { padding-block: 0.3rem; }
 .content { margin-top: 2rem; padding-top: 1.5rem; }
 /* .hyphenate-prose (styles-base.css) breaks by the page's own <html lang>, so French
    and Italian follow their own rules. */
@@ -103,13 +102,13 @@ footer.editorial-note p { margin: 0; }
   h1 { font-size: 13pt; }
   .body h2 { font-size: 9.5pt; }
   .body h3 { font-size: 8.5pt; }
-  h1, .body h2, .body h3 { page-break-after: avoid; break-after: avoid; }
+  h1, .body h2, .body h3 { break-after: avoid; }
   /* Figures stay whole; long tables flow. */
-  .body figure { page-break-inside: avoid; break-inside: avoid; }
-  .body figure.data-table { page-break-inside: auto; break-inside: auto; }
+  .body figure { break-inside: avoid; }
+  .body figure.data-table { break-inside: auto; }
   .body figure.data-table thead { display: table-header-group; }
   /* The caption sits below the table: keep it on the page with the last rows. */
-  .body figure.data-table figcaption { page-break-before: avoid; break-before: avoid; }
+  .body figure.data-table figcaption { break-before: avoid; }
   /* Paper cannot scroll: a table wider than the measure would be clipped, so cells
      wrap and the table fits the column. */
   .body figure.data-table { overflow: visible; }
