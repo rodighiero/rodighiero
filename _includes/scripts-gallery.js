@@ -348,9 +348,15 @@ function responsiveView() {
   return mobileQuery.matches ? 'gallery'
     : document.documentElement.dataset.preferredView || 'gallery';
 }
+/* The CSS shows and hides the action and cluster tiles at this boundary, and where a
+   scrollbar takes width the column count need not change with it, so the width gate
+   would skip the pack: ask for one here. The search reruns first, since "cluster"
+   means the cluster tiles only where they show. */
 function applyResponsiveView() {
   var view = responsiveView();
+  applySearch();
   if (document.body.dataset.view !== view) setView(view, false);
+  else layoutMasonry();
 }
 // Clears the search and any type/cluster filter, travelling like any filter change.
 function resetFilters() {
@@ -441,8 +447,10 @@ bioToggle.addEventListener('click', function() {
 // since a search is a passing reason to look rather than a choice of layout.
 bioShell.addEventListener('beforematch', function() { setBioVisible(true, false, false); });
 
+// Accents, case, and the typographic apostrophes and dashes a keyboard doesn't type.
 function normalize(s) {
-  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u2010-\u2014\u2212]/g, '-');
 }
 
 publications.forEach(function(p) {
@@ -469,8 +477,9 @@ function applySearch() {
   var query = structured ? '' : searchInput.value;
   var tokens = query ? normalize(query).split(/\s+/).filter(Boolean) : [];
   // The word "cluster(s)" alone is a filter of its own: the research-cluster tiles,
-  // and no publication. The graph has no tiles, so it stays whole.
-  var clustersOnly = tokens.length === 1 && CLUSTER_WORDS.indexOf(tokens[0]) !== -1;
+  // and no publication. The graph has no tiles, so it stays whole. On mobile the CSS
+  // hides those tiles, so there it is an ordinary search.
+  var clustersOnly = !mobileQuery.matches && tokens.length === 1 && CLUSTER_WORDS.indexOf(tokens[0]) !== -1;
   var filterActive = tokens.length > 0 || structured;
   var matched = new Set();
   publications.forEach(function(p) {

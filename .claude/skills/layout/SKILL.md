@@ -88,7 +88,9 @@ one `applySearch`. Adding a field means adding it to `data-search` and, if it sh
 filterable on its own, giving the card a `data-*` attribute the way `data-type` works.
 One query word is reserved: `cluster` or `clusters` alone (`CLUSTER_WORDS` in
 `scripts-gallery.js`) shows only the research-cluster tiles and no publication, so
-`?q=cluster` lists every cluster; the network view stays whole under it.
+`?q=cluster` lists every cluster; the network view stays whole under it. Below 922px,
+where the cluster tiles are hidden, it is an ordinary search. `normalize()` folds accents, case,
+curly apostrophes and dashes on both sides, so `Peirce's` and `449-466` match as typed.
 
 ### Retune the motion
 `node scripts/spring-easing.js` prints the CSS `linear()` curves to paste into the `--spring-*` tokens at the top of
@@ -173,7 +175,8 @@ offline it was ceremony over a one-time build, and D3 was a 93KB-gzipped depende
 - **A scheduled pass is width-gated** — `layoutIfPageResized()` packs only when the page's
   own width actually moved, which is safe because no column change can happen without one.
   A new caller that needs a pack for some *other* reason must call `layoutMasonry()` itself,
-  not `scheduleWidthPass()`. See `reference/grid.md`.
+  not `scheduleWidthPass()`. `applyResponsiveView()` is one: the special tiles come and go at
+  921px, where a classic scrollbar can leave the column count unchanged. See `reference/grid.md`.
 - **`.card-title` is `display: inline-block`** and that is load-bearing: an inline-block's
   top margin does not collapse with the meta line's bottom margin, so `display: block` would
   halve the gap.

@@ -152,8 +152,11 @@ it is quantized to `gridWidth(cols)`, so dragging a window inside a count cannot
 — a card is `CARD_W` at every size up there, so neither `x` nor `y` changes. At one column
 the width tracks the window, every pixel re-fits the full-width cards, and the pass runs on
 each. **No column change is possible without a width change**, which is what makes the gate
-safe; the 921px media query that hides the action cards sits exactly on the 2↔3 boundary
-(`pageWidth` 628 → 922), so that flip is packed too.
+safe for a resize. The 921px media query that hides the action cards is not covered by it:
+it sits on the 2↔3 boundary only where scrollbars take no width. A 15px classic scrollbar
+puts that boundary at 937px, and between the two the tiles came and went unpacked (all
+thirteen piled at 0,0, or holes of up to 570px). So the query's own `change` handler,
+`applyResponsiveView()`, asks for its pack.
 
 A 1200→700px drag is ~125 frames, of which one crosses a threshold: one full
 measure-and-write pass over every tile, not 125.
@@ -162,7 +165,7 @@ The gate also means `layoutMasonry()` cancels nothing: `applySearch()` schedules
 a pass queued before a synchronous layout and fired after finds the width already synced and
 returns on its own.
 
-One pack does run ungated: **a font arriving**. Thumbnails carry their dimensions, so no
+One more pack runs ungated: **a font arriving**. Thumbnails carry their dimensions, so no
 image load changes a tile's height, but text does not. The boot pack measures in the fallback
 face, because Nunito is only requested once that layout needs it, and on a cold first load
 it lands about 300ms later (measured: pack before 495ms, fonts done at 757–784ms). A title
