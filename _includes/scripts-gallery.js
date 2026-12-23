@@ -275,12 +275,21 @@ function searchFromInput() {
 
 // ── View toggle ──
 // Mirrors the state into the query string (replaceState: no history entries). Only
-// user changes call it, so an incoming shared URL is left alone.
+// user changes call it, so an incoming shared URL is left alone. `urlSearch` is the
+// query string the page last matched, for popstate to compare with.
+var urlSearch = location.search;
 function updateURL() {
   var params;
   try { params = new URLSearchParams(location.search); } catch (e) { return; }
-  var view = document.body.dataset.view;
-  if (view && view !== 'gallery') params.set('view', view); else params.delete('view');
+  // Gallery is the default and stays out of the URL, unless a reload would restore a
+  // stored network view over it. On mobile the view is not the reader's to choose, so
+  // the parameter is left as it came.
+  if (!mobileQuery.matches) {
+    var view = document.body.dataset.view, stored = null;
+    try { stored = localStorage.getItem('publicationView'); } catch (e) {}
+    if (view !== 'gallery' || stored === 'network') params.set('view', view);
+    else params.delete('view');
+  }
   // While a type/cluster filter is on, the box holds its label, not a query.
   var q = structuredFilterActive() ? '' : searchInput.value.trim();
   if (q) params.set('q', q); else params.delete('q');
@@ -288,6 +297,7 @@ function updateURL() {
   if (activeCluster) params.set('cluster', activeCluster.id); else params.delete('cluster');
   var qs = params.toString();
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  urlSearch = location.search;
 }
 /* Declared before the boot call to setView, which reads them and may build the
    network: declared later, `var` hoisting would run the initializers after it and
@@ -507,24 +517,42 @@ function applySearch() {
   updateViewButtonLabels();
 }
 
-try {
-  var _params = new URLSearchParams(location.search);
-  var _initialQ = _params.get('q');
-  if (_initialQ) searchInput.value = _initialQ;
-  var _initialType = _params.get('type');
-  if (_initialType) {
-    activeType = _initialType;
-    showFilterInInput(TYPE_LABELS[_initialType] || _initialType, false);
-  }
-  var _initialCluster = _params.get('cluster');
-  if (_initialCluster) {
-    var _cEl = document.querySelector('[data-action="' + CSS.escape('cluster:' + _initialCluster) + '"]');
-    if (_cEl && _cEl.dataset.slugs) setClusterFilter(_cEl, _initialCluster, false);
-  }
-} catch (e) {}
+function readFiltersFromURL() {
+  try {
+    var params = new URLSearchParams(location.search);
+    var q = params.get('q');
+    if (q) searchInput.value = q;
+    var type = params.get('type');
+    if (type) {
+      activeType = type;
+      showFilterInInput(TYPE_LABELS[type] || type, false);
+    }
+    var cluster = params.get('cluster');
+    if (cluster) {
+      var card = document.querySelector('[data-action="' + CSS.escape('cluster:' + cluster) + '"]');
+      if (card && card.dataset.slugs) setClusterFilter(card, cluster, false);
+    }
+  } catch (e) {}
+}
+readFiltersFromURL();
 // Packed now, or a shared filter link would paint the whole gallery for a frame.
 applySearch();
 layoutMasonry();
+
+/* The skip link is a history entry, so Back can land on the query string of an earlier
+   filter: show that filter. The view is kept, as a choice that outlives the entry, and
+   written back into the URL. Following the link fires popstate too, with the query
+   unchanged; that must not drop a search still being typed. */
+window.addEventListener('popstate', function() {
+  if (location.search === urlSearch) return;
+  withTileTransition(function() {
+    clearStructuredFilter();
+    searchInput.value = '';
+    readFiltersFromURL();
+    applySearch();
+    updateURL();
+  });
+});
 
 /* The one place a cluster filter is built. Membership rides on the card's data-slugs,
    from the same network.json the graph reads. */

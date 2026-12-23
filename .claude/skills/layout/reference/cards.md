@@ -147,7 +147,10 @@ gallery hides non-matches, network fades them. Each card carries `data-type="{{ 
 which is what the type filter reads.
 
 All three are shareable in the URL (alongside `?view=`) and cleared together by Escape or by
-clicking the active view button.
+clicking the active view button. The URL
+is kept with `replaceState`, so filters add no history entries; the skip link does, and
+`popstate` then restores the filter that entry's query string names. `?view=gallery` is written
+only where the reader's stored view is the network, since a reload would otherwise open that.
 
 Whole-card navigation is delegated from `document` in `scripts-gallery.js`, so the network
 details panel's cloned publication cards work like the originals. Inner links, modifier
