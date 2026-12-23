@@ -18,6 +18,11 @@ orcid: https://orcid.org/0000-0002-1405-7062
 # fill after claiming dariorodighiero.com in Search Console:
 # google_site_verification: "…"
 
+# Widths of the smaller homepage thumbnails, beside the 800px one. Read by
+# scripts/generate-thumbnails.py, which writes them, and home.html, which lists them in the
+# srcset. After a change, rerun the script.
+card_rungs: [400, 520]
+
 # Local dev server port for `jekyll serve`; ignored by `jekyll build` and the deploy.
 port: 8000
 # Reload the browser when a rebuild finishes; `jekyll serve` only, never in a build.

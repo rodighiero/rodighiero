@@ -24,7 +24,7 @@ params   — {node_radius, mutual_k, strong_sim, fallback_sim}; layout-network.j
            without restating them
 nodes[]  — {slug, title, url, related[3]{slug, sim}, x, y, tr?}
 links[]  — {source, target, fb?}
-clusters[] — {id, label, terms, slugs, span, size, action,
+clusters[] — {id, label, terms, slugs, span, size,
               title, description, filter_label}; the ARRAY ORDER is the
               homepage's card order (see order_cluster_cards), while `id`
               is size rank — the two deliberately disagree

@@ -248,13 +248,12 @@ width that still shows 3 columns. {%- endcomment -%}
       {%- assign _clusters = site.data.network.clusters -%}
       {%- assign _cluster_slots = _clusters.size | plus: 1 -%}
       {%- assign _cluster_step = site.data.ordered_publications.size | divided_by: _cluster_slots | at_least: 1 -%}
-      {%- comment -%} The smaller thumbnail copies generate-thumbnails.py writes (its RUNGS). {%- endcomment -%}
-      {%- assign _card_rungs = "400,520" | split: "," -%}
       {%- for publication in site.data.ordered_publications -%}
       {%- assign _cluster_due = _cluster_n | plus: 1 | times: _cluster_step -%}
       {%- if _cluster_n < _clusters.size and forloop.index0 == _cluster_due -%}
       {%- assign _cluster = _clusters[_cluster_n] -%}
       {%- assign _cluster_n = _cluster_n | plus: 1 -%}
+      {%- capture _cluster_action %}cluster:{{ _cluster.id }}{% endcapture -%}
       {%- capture _cluster_media %}network-cluster-{{ _cluster.id }}.svg{% endcapture -%}
       {%- capture _cluster_venue %}Research cluster {{ _cluster_n }}{% endcapture -%}
       {%- comment -%} GoatCounter keeps the first title it saw for a path, and clicks before
@@ -262,7 +261,7 @@ width that still shows 3 columns. {%- endcomment -%}
         fresh "cluster-<title>" slug, keyed on the title rather than cluster:N (indices shift on
         rebuild), and the title is the cluster's name. {%- endcomment -%}
       {%- capture _cluster_gc %}cluster-{{ _cluster.title | slugify }}{% endcapture %}
-      {% include card-action.html eyebrow="Filter" venue=_cluster_venue label=_cluster.title sublabel=_cluster.description action=_cluster.action slugs=_cluster.slugs year=_cluster.span filterlabel=_cluster.filter_label media=_cluster_media gcclick=_cluster_gc gctitle=_cluster.title %}
+      {% include card-action.html eyebrow="Filter" venue=_cluster_venue label=_cluster.title sublabel=_cluster.description action=_cluster_action slugs=_cluster.slugs year=_cluster.span filterlabel=_cluster.filter_label media=_cluster_media gcclick=_cluster_gc gctitle=_cluster.title %}
       {%- endif -%}
       {%- assign _lang = publication.lang -%}
       {%- assign _display_title = publication.title | title_with_edition: publication.edition -%}
@@ -275,7 +274,7 @@ width that still shows 3 columns. {%- endcomment -%}
           {%- assign _card = '/images/@cards/' | append: publication.slug -%}
           {%- assign _thumb = _card | append: '.webp' -%}
           {%- assign _thumb_dims = _thumb | image_size -%}
-          {%- capture _srcset -%}{%- for _w in _card_rungs -%}{%- assign _rung = _card | append: '-' | append: _w | append: '.webp' -%}{%- assign _rd = _rung | image_size -%}{% if _rd.width %}{{ _rung }} {{ _rd.width }}w, {% endif %}{%- endfor -%}{{ _thumb }} {{ _thumb_dims.width }}w{%- endcapture %}
+          {%- capture _srcset -%}{%- for _w in site.card_rungs -%}{%- assign _rung = _card | append: '-' | append: _w | append: '.webp' -%}{%- assign _rd = _rung | image_size -%}{% if _rd.width %}{{ _rung }} {{ _rd.width }}w, {% endif %}{%- endfor -%}{{ _thumb }} {{ _thumb_dims.width }}w{%- endcapture %}
           <img src="{{ _thumb }}" srcset="{{ _srcset }}" sizes="{{ _media_sizes }}" alt="{{ _display_title | escape }}" {% if forloop.index > 8 %}loading="lazy"{% endif %} width="{{ _thumb_dims.width }}" height="{{ _thumb_dims.height }}">
         </div>
         {% include card-meta.html item=publication %}

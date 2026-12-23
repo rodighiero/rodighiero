@@ -432,7 +432,6 @@ def build_clusters(pubs: list[dict], links: list[dict]) -> list[dict]:
     clusters.sort(key=lambda c: -c["size"])
     for k, c in enumerate(clusters):
         c["id"] = k
-        c["action"] = f"cluster:{k}"
     return order_cluster_cards(clusters, pubs)
 
 

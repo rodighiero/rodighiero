@@ -22,8 +22,8 @@ to the repo — rerun it after adding or changing a card image):
 A rung is written only when the source is wider than it, so a narrow `thumb` has fewer files.
 The homepage lists whichever exist in one `srcset`, at their real widths (read with
 `image_size`), with the **same `sizes` as the portrait** — `_media_sizes` in `home.html`,
-because a card's image and the portrait are the same slot. The rung list is written twice,
-`RUNGS` in the generator and `_card_rungs` in `home.html`; change both together. The whole
+because a card's image and the portrait are the same slot. The rung list is
+`card_rungs` in `_config.yml`, read by the generator and by `home.html`. The whole
 homepage used to download all 67 at 800px (3.8 MB, the warming loads every card); a retina
 desktop now takes about 1.9 MB, a 1× one about 1.2 MB.
 

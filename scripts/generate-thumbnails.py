@@ -26,12 +26,14 @@ Requires Pillow (in pyproject.toml). Run from the repo root:
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import yaml
 from PIL import Image
 
 from publications import ROOT, read_publications
 
 MAX_WIDTH = 800
-RUNGS = (400, 520)  # the smaller copies; keep in step with _card_rungs in home.html
+# The smaller copies, which home.html lists from the same setting.
+RUNGS = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))["card_rungs"]
 QUALITY = 70
 
 SOURCE = ROOT / "images"
